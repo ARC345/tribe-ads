@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it."
+title: "TRIBE v2 on public-domain ads: face and speech"
+authors:
+  - family-names: Rastogi
+    given-names: Arnav
+repository-code: "https://github.com/ARC345/tribe-ads"
+license: Apache-2.0

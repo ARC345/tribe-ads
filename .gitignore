@@ -1,0 +1,9 @@
+.env
+.env.*
+.venv/
+__pycache__/
+*.egg-info/
+data/
+report/*.aux
+report/*.log
+report/*.out
