@@ -1,0 +1,8 @@
+{
+  "query": "collection:prelinger AND subject:advertising",
+  "fetched": "2026-12-27",
+  "items_found": 104,
+  "public_domain_items": 99,
+  "items_with_runtime": 89,
+  "total_runtime_s": 46237.0
+}
