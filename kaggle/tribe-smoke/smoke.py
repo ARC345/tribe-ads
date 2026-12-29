@@ -1,11 +1,13 @@
 """Smoke run of TRIBE v2 on one public-domain Prelinger ad (Kaggle GPU).
 
 It records: the install route, versions, GPU, peak VRAM, time for each stage,
-and the prediction shape, in /kaggle/working/smoke.json. It saves the
-predictions as float16 in /kaggle/working/preds_<id>.npy.
+and the prediction shape, in /kaggle/working/smoke.json and in the log. It saves
+the predictions as float16 in /kaggle/working/preds_<id>_<run>.npy.
 
-Needs a Kaggle secret named HF_TOKEN with access to meta-llama/Llama-3.2-3B
-(the TRIBE v2 text encoder is gated). The token is never printed.
+Two runs: "av" (video + audio, no gated model) and then "avt" (with text). TRIBE v2
+fills a missing modality with zeros. The "avt" run needs a Kaggle secret named HF_TOKEN
+with access to meta-llama/Llama-3.2-3B. If it fails, the "av" result stays. The token
+is never printed.
 """
 
 import json
@@ -74,12 +76,6 @@ def main() -> None:
         if route is None:
             raise RuntimeError("tribev2 does not import after both install routes")
 
-    with stage("hf_login"):
-        from huggingface_hub import login
-        from kaggle_secrets import UserSecretsClient
-
-        login(token=UserSecretsClient().get_secret("HF_TOKEN"))
-
     import numpy as np
     import torch
 
@@ -92,33 +88,60 @@ def main() -> None:
     with stage("download"):
         urllib.request.urlretrieve(CLIP_URL, clip)
 
+    import pandas as pd
     from tribev2 import TribeModel
+    from tribev2.demo_utils import get_audio_and_text_events
 
-    torch.cuda.reset_peak_memory_stats()
     with stage("load_model"):
         model = TribeModel.from_pretrained("facebook/tribev2", cache_folder=str(OUT / "cache"))
-    with stage("events"):
-        df = model.get_events_dataframe(video_path=str(clip))
-        report["event_types"] = df["type"].value_counts().to_dict()
-        report["video_seconds"] = float(
-            df.loc[df["type"] == "Video", "duration"].max()
-        ) if "Video" in set(df["type"]) else None
-    with stage("predict"):
-        preds, segments = model.predict(events=df)
-    preds = np.asarray(preds)
-    report["preds_shape"] = list(preds.shape)
-    report["n_segments"] = len(segments)
-    report["peak_vram_gib"] = round(torch.cuda.max_memory_allocated() / 2**30, 2)
-    if report.get("video_seconds"):
-        compute = report["stages"]["events"] + report["stages"]["predict"]
-        report["compute_s_per_video_s"] = round(compute / report["video_seconds"], 2)
-    np.save(OUT / f"preds_{CLIP_ID}.npy", preds.astype(np.float16))
-    save()
+
+    def run(name, get_events):
+        """Time one set of modalities and record it in report["runs"][name]."""
+        torch.cuda.empty_cache()
+        torch.cuda.reset_peak_memory_stats()
+        with stage(f"{name}_events"):
+            df = get_events()
+        with stage(f"{name}_predict"):
+            preds, segments = model.predict(events=df)
+        preds = np.asarray(preds)
+        seconds = float(df.loc[df["type"] == "Video", "duration"].sum())
+        compute = report["stages"][f"{name}_events"] + report["stages"][f"{name}_predict"]
+        report.setdefault("runs", {})[name] = {
+            "event_types": df["type"].value_counts().to_dict(),
+            "video_seconds": seconds,
+            "preds_shape": list(preds.shape),
+            "n_segments": len(segments),
+            "peak_vram_gib": round(torch.cuda.max_memory_allocated() / 2**30, 2),
+            "compute_s_per_video_s": round(compute / seconds, 2),
+        }
+        np.save(OUT / f"preds_{CLIP_ID}_{name}.npy", preds.astype(np.float16))
+        save()
+
+    event = {
+        "type": "Video",
+        "filepath": str(clip),
+        "start": 0,
+        "timeline": "default",
+        "subject": "default",
+    }
+    run("av", lambda: get_audio_and_text_events(pd.DataFrame([event]), audio_only=True))
+
+    with stage("hf_login"):
+        from huggingface_hub import login
+        from kaggle_secrets import UserSecretsClient
+
+        login(token=UserSecretsClient().get_secret("HF_TOKEN"))
+
+    run("avt", lambda: model.get_events_dataframe(video_path=str(clip)))
 
 
 if __name__ == "__main__":
     try:
         main()
+    except Exception:
+        # The stage wrapper has recorded the error. Fail only if no run gave a result.
+        if not report.get("runs"):
+            raise
     finally:
         save()
         print(json.dumps({k: v for k, v in report.items() if k != "errors"}, indent=2))
