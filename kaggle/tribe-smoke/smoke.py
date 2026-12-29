@@ -75,6 +75,14 @@ def main() -> None:
         report["install_route"] = route
         if route is None:
             raise RuntimeError("tribev2 does not import after both install routes")
+        # tribev2 changes torch, but the torchaudio of the Kaggle image stays and does not load.
+        version = subprocess.check_output(
+            [sys.executable, "-c", "import torch; print(torch.__version__.split('+')[0])"],
+            text=True,
+        ).strip()
+        if not pip_install(f"torchaudio=={version}"):
+            raise RuntimeError(f"torchaudio {version} does not install")
+        subprocess.run([sys.executable, "-c", "import torchaudio"], check=True)
 
     import numpy as np
     import torch
