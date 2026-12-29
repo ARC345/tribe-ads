@@ -1,5 +1,5 @@
 {
-  "source": "Log of the private Kaggle kernel arc345/tribe-ads-smoke, version 1 (started 2026-12-28)",
+  "source": "Log of the private Kaggle kernel arc345/tribe-ads-smoke, version 4 (the latest version before 2026-12-29)",
   "status": "error",
   "failed_stage": "predict",
   "cause": "403 for the gated model meta-llama/Llama-3.2-3B",
