@@ -15,9 +15,9 @@ This is a validity check of a model. It makes no claim about persuasion, attenti
 ## Method
 
 1. **Stimuli.** `tribe_ads.catalog` reads the archive.org catalogue (collection `prelinger`, subject `advertising`) and keeps the public-domain items. On 2026-12-27 it found 99 items, and 89 of them have a runtime (46,237 s in total). The shortest films come first until the GPU budget is full. See `results/catalog.csv`.
-2. **Predictions.** TRIBE v2 runs on a Kaggle GPU (`kaggle/`). Its output has one value for each second and each of the 20,484 vertices of the fsaverage5 cortex. The predictions lag the stimulus by 5 s.
+2. **Predictions.** TRIBE v2 runs on a Kaggle GPU (`kaggle/`). Its output has one value for each second and each of the 20,484 vertices of the fsaverage5 cortex. TRIBE v2 already shifts its output 5 s back to compensate for the haemodynamic lag, so row t belongs to second t of the film. The runs use video and audio only: the text encoder is gated, and access is not granted yet. On a T4 the model needs 32 s of compute for each second of film, almost all of it in V-JEPA 2 (`results/speed_v1.json`). `kaggle/tribe-predict` runs V-JEPA 2 in mixed precision and checks its first windows against float32.
 3. **Labels.** `tribe_ads.labels` labels each second of the 34 shortest films (`results/labels.parquet`). Face: the YuNet detector on 2 frames per second. Speech: the Silero voice activity detector, and the word times of the Whisper transcripts from archive.org. The two speech sources disagree in 21% of the seconds, most in a cartoon, a sing-along film and a car test film, so `speech_sure` marks the seconds where the two agree. An AI agent checked the face labels by eye on 300 random seconds; no person has checked the labels yet. See `results/label_check/`.
-4. **Regions.** Face-selective and speech-selective regions, and an early visual control region, come from a published surface atlas on fsaverage5.
+4. **Regions.** `tribe_ads.roi` takes the regions from the HCP-MMP1.0 atlas on fsaverage5 (`results/rois.json`). They were fixed before the first region mean was calculated. Face: the fusiform face complex (FFC). Speech: A5 and the four STS parcels (STSda, STSdp, STSva, STSvp). Controls: V1 and A1. The atlas gives group-average areas from anatomy and function. It is not a face or speech localiser. `tribe_ads.preds` averages the predictions over each region.
 5. **Statistics.** AUC for each region and label, a circular-shift null, and bootstrap intervals over films.
 
 ## Results
@@ -31,6 +31,9 @@ uv sync
 uv run pytest
 uv run python -m tribe_ads.labels      # downloads 0.7 GB of films, then labels them
 uv run python scripts/check_labels.py
+uv run python -m tribe_ads.roi         # downloads the atlas, then writes results/rois.json
+kaggle kernels push -p kaggle/tribe-predict --accelerator NvidiaTeslaT4
+uv run python -m tribe_ads.preds <folder with the kernel output>
 ```
 
 ## How this was made
@@ -52,4 +55,5 @@ Code: Apache-2.0. Report and figures: CC BY 4.0.
 - TRIBE v2 code and weights are CC BY-NC 4.0. Use this project for non-commercial research only.
 - The TRIBE v2 text encoder uses Meta Llama 3.2 (gated; its own licence applies).
 - YuNet (OpenCV Zoo) and Silero VAD are MIT. The scripts download the model files; this repo does not contain them.
+- The HCP-MMP1.0 atlas (Glasser et al., 2016, https://doi.org/10.1038/nature18933) comes from WU-Minn HCP data. The HCP Open Access Data Use Terms apply to it. The script downloads it from OpenNeuro ds000248; this repo does not contain it.
 - The Prelinger films are public domain (archive.org licence URL `publicdomain`).

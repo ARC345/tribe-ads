@@ -1,0 +1,39 @@
+{
+  "source": "Output of the private Kaggle kernel arc345/tribe-ads-smoke, version 6 (2026-12-29); each error is cut to its last line",
+  "status": "complete for video + audio; the text run did not start",
+  "clip_id": "Oldsmobi1941_5",
+  "stages": {
+    "install": 293.56,
+    "download": 1.08,
+    "load_model": 8.29,
+    "av_events": 1.86,
+    "av_predict": 1538.81,
+    "hf_login": 0.14
+  },
+  "errors": [
+    {
+      "stage": "hf_login",
+      "error": "ConnectionError: Connection error trying to communicate with service."
+    }
+  ],
+  "install_route": "main",
+  "torch": "2.6.0+cu124",
+  "cuda": "12.4",
+  "gpu": "Tesla T4",
+  "runs": {
+    "av": {
+      "event_types": {
+        "Audio": 1,
+        "Video": 1
+      },
+      "video_seconds": 49.82,
+      "preds_shape": [
+        50,
+        20484
+      ],
+      "n_segments": 50,
+      "peak_vram_gib": 9.98,
+      "compute_s_per_video_s": 30.92
+    }
+  }
+}
