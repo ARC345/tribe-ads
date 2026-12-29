@@ -21,7 +21,7 @@ from tribe_ads.labels import _download, check_sha256
 
 N_HEMI = 10_242  # vertices of one fsaverage5 hemisphere
 
-# Fixed before any prediction on the labelled films was read.
+# Fixed before the first region mean was calculated.
 ROIS = {
     "face": ("FFC",),  # fusiform face complex
     "speech": ("A5", "STSda", "STSdp", "STSva", "STSvp"),  # superior temporal gyrus and sulcus
