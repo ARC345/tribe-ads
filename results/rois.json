@@ -1,0 +1,41 @@
+{
+  "atlas": "HCP-MMP1.0 on fsaverage (first 10,242 vertices of each hemisphere)",
+  "atlas_sha256": {
+    "lh.HCPMMP1.annot": "d4da634644b4c595dbda23963e01752059f0e7714be70169eb84e25e09ba2b44",
+    "rh.HCPMMP1.annot": "744eff4e57ce8121c43851eea425475baf92d9ba8686299a7435517ab972e9a2"
+  },
+  "regions": {
+    "face": {
+      "parcels": [
+        "FFC"
+      ],
+      "vertices_lh": 46,
+      "vertices_rh": 58
+    },
+    "speech": {
+      "parcels": [
+        "A5",
+        "STSda",
+        "STSdp",
+        "STSva",
+        "STSvp"
+      ],
+      "vertices_lh": 254,
+      "vertices_rh": 263
+    },
+    "visual_control": {
+      "parcels": [
+        "V1"
+      ],
+      "vertices_lh": 259,
+      "vertices_rh": 264
+    },
+    "auditory_control": {
+      "parcels": [
+        "A1"
+      ],
+      "vertices_lh": 24,
+      "vertices_rh": 18
+    }
+  }
+}
