@@ -1,6 +1,8 @@
 """Face and speech labels for each second of each film.
 
-Face: YuNet (OpenCV) on frames sampled at 2 fps. Speech: Silero VAD on 16 kHz mono audio.
+Face: YuNet (OpenCV) on frames sampled at 2 fps. Speech: Silero VAD on 16 kHz mono audio,
+and the word times of the Whisper transcripts that archive.org publishes. Each speech
+source fails on some films, so `speech_sure` marks the seconds where the two agree.
 The table keeps the raw scores, so a later step can change the thresholds.
 """
 
@@ -22,6 +24,7 @@ import onnxruntime as ort
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from tribe_ads.agreement import word_share
 from tribe_ads.catalog import select_subset
 
 FPS = 2
@@ -29,25 +32,30 @@ WIDTH, HEIGHT = 640, 480
 RATE = 16_000
 WINDOW, CONTEXT = 512, 64  # Silero VAD frame sizes at 16 kHz
 
-FACE_SCORE_MIN = 0.6  # detection score for a positive face label
+FACE_SCORE_MIN = 0.7  # chosen on the check sample: see results/label_check/README.md
 FACE_HEIGHT_MIN = 0.05  # smaller faces (share of the frame height) are ignored
 SPEECH_PROB_MIN = 0.5  # window probability that counts as speech
 SPEECH_SHARE_MIN = 0.5  # share of the second that must be speech
 
 MODELS = {
     "yunet": (
-        "https://media.githubusercontent.com/media/opencv/opencv_zoo/"
-        "48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_detection_yunet/"
-        "face_detection_yunet_2023mar.onnx",
+        (
+            "https://media.githubusercontent.com/media/opencv/opencv_zoo/"
+            "48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_detection_yunet/"
+            "face_detection_yunet_2023mar.onnx"
+        ),
         "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
     ),
     "silero": (
-        "https://raw.githubusercontent.com/snakers4/silero-vad/v6.0/"
-        "src/silero_vad/data/silero_vad.onnx",
+        (
+            "https://raw.githubusercontent.com/snakers4/silero-vad/v6.0/"
+            "src/silero_vad/data/silero_vad.onnx"
+        ),
         "597d30b3ec076608d059477bb14cfeffdf951bf5cae370d38f65d33bbfe82004",
     ),
 }
 FILM_URL = "https://archive.org/download/{id}/{id}.mp4"
+WHISPER_URL = "https://archive.org/download/{id}/{id}_whisper_asr.json"
 SCHEMA = pa.schema(
     [
         ("film", pa.string()),
@@ -55,8 +63,11 @@ SCHEMA = pa.schema(
         ("face_score", pa.float32()),
         ("face_height", pa.float32()),
         ("speech_share", pa.float32()),
+        ("word_share", pa.float32()),
         ("face", pa.bool_()),
         ("speech", pa.bool_()),
+        ("speech_words", pa.bool_()),
+        ("speech_sure", pa.bool_()),
     ]
 )
 
@@ -104,7 +115,9 @@ def read_frames(path: Path):
 
 def read_audio(path: Path) -> np.ndarray:
     """Mono float32 audio at 16 kHz. A film with no audio track gives an empty array."""
-    probe = subprocess.run([ffmpeg_exe(), "-i", str(path)], capture_output=True, text=True)
+    probe = subprocess.run(
+        [ffmpeg_exe(), "-i", str(path)], check=False, capture_output=True, text=True
+    )
     if "Audio:" not in probe.stderr:
         return np.zeros(0, np.float32)
     cmd = [ffmpeg_exe(), "-loglevel", "error", "-i", str(path)]
@@ -178,13 +191,37 @@ def label_film(path: Path, film: str, models: dict[str, Path]) -> list[dict]:
     ]
 
 
+def transcript_words(transcript: dict) -> list[tuple[float, float]]:
+    """(start, end) of each word. Whisper tokens with no letter or digit are not words."""
+    return [
+        (w["start"], w["end"])
+        for segment in transcript["data"]["segments"]
+        for w in segment.get("words", [])
+        if any(c.isalnum() for c in w["word"])
+    ]
+
+
+def add_words(rows: list[dict], words: list[tuple[float, float]]) -> list[dict]:
+    """Add the Whisper speech label and the agreement of the two speech labels."""
+    share = word_share(words, len(rows))
+    for row, value in zip(rows, share, strict=True):
+        row["word_share"] = float(value)
+        row["speech_words"] = bool(value >= SPEECH_SHARE_MIN)
+        row["speech_sure"] = row["speech"] == row["speech_words"]
+    return rows
+
+
 def _job(args) -> list[dict]:
     film, folder, models = args
     cv2.setNumThreads(1)
     path = Path(folder) / f"{film}.mp4"
     if not path.exists():
         _download(FILM_URL.format(id=film), path)
-    return label_film(path, film, models)
+    transcript = Path(folder) / f"{film}.whisper.json"
+    if not transcript.exists():
+        _download(WHISPER_URL.format(id=film), transcript)
+    words = transcript_words(json.loads(transcript.read_text()))
+    return add_words(label_film(path, film, models), words)
 
 
 def load_subset(catalog: Path, max_seconds: float) -> list[str]:
@@ -218,6 +255,9 @@ def main(argv: list[str] | None = None) -> int:
         "seconds": len(rows),
         "face_seconds": sum(r["face"] for r in rows),
         "speech_seconds": sum(r["speech"] for r in rows),
+        "speech_words_seconds": sum(r["speech_words"] for r in rows),
+        "speech_sure_seconds": sum(r["speech_sure"] for r in rows),
+        "speech_sure_and_speech_seconds": sum(r["speech_sure"] and r["speech"] for r in rows),
         "thresholds": {
             "face_score_min": FACE_SCORE_MIN,
             "face_height_min": FACE_HEIGHT_MIN,
@@ -230,12 +270,13 @@ def main(argv: list[str] | None = None) -> int:
                 "seconds": len(r),
                 "face": sum(x["face"] for x in r),
                 "speech": sum(x["speech"] for x in r),
+                "speech_sure": sum(x["speech_sure"] for x in r),
             }
             for f, r in zip(films, per_film, strict=True)
         },
     }
     out.with_suffix(".meta.json").write_text(json.dumps(meta, indent=2) + "\n")
-    print(json.dumps({k: meta[k] for k in ("films", "seconds", "face_seconds", "speech_seconds")}))
+    print(json.dumps({k: v for k, v in meta.items() if isinstance(v, int)}))
     return 0
 
 

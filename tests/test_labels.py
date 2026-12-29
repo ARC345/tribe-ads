@@ -81,3 +81,15 @@ def test_bad_checksum_is_an_error(tmp_path):
     bad.write_bytes(b"not a model")
     with pytest.raises(ValueError, match="sha256"):
         labels.check_sha256(bad, "0" * 64)
+
+
+def test_transcript_words_skips_punctuation_tokens():
+    words = [{"word": " .", "start": 0, "end": 1}, {"word": " Hi", "start": 1, "end": 2}]
+    transcript = {"data": {"segments": [{"words": words}, {}]}}
+    assert labels.transcript_words(transcript) == [(1, 2)]
+
+
+def test_add_words_marks_the_seconds_where_the_two_speech_labels_agree():
+    rows = labels.add_words([{"speech": True}, {"speech": True}, {"speech": False}], [(0.0, 1.0)])
+    assert [r["speech_words"] for r in rows] == [True, False, False]
+    assert [r["speech_sure"] for r in rows] == [True, False, True]
