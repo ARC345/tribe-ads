@@ -2,9 +2,13 @@
 
 import importlib.util
 import json
+import sys
+import types
+from contextlib import nullcontext
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 REPO = Path(__file__).parent.parent
 SPEC = importlib.util.spec_from_file_location("predict", REPO / "kaggle/tribe-predict/predict.py")
@@ -43,6 +47,97 @@ def test_half_precision_gate():
     bad = full.copy()
     bad[0, 0] = np.nan
     assert not predict.precision_ok(full, bad)
+
+
+def test_each_worker_is_a_new_interpreter(tmp_path):
+    # pip replaces numpy after this process imported it, so a worker must not inherit modules.
+    assert "numpy" in sys.modules
+    script = tmp_path / "worker.py"
+    script.write_text(
+        "import json, sys\n"
+        "from pathlib import Path\n"
+        "out = Path(__file__).with_name(f'{sys.argv[2]}.json')\n"
+        "out.write_text(json.dumps([sys.argv[1:], 'numpy' in sys.modules]))\n"
+        "sys.exit(int(sys.argv[2]))\n"
+    )
+    assert predict.run_workers(script, 2, 12.5) == [0, 1]
+    for gpu in range(2):
+        argv, has_numpy = json.loads((tmp_path / f"{gpu}.json").read_text())
+        assert argv == ["--worker", str(gpu), "12.5"]
+        assert not has_numpy
+
+
+class FakeStates:
+    """The few tensor methods that the precision patch uses."""
+
+    def __init__(self, values):
+        self.values = np.asarray(values, np.float32)
+
+    def __getitem__(self, i):
+        return FakeStates(self.values[i])
+
+    def mean(self, dim):
+        return FakeStates(self.values.mean(axis=dim))
+
+    def numpy(self):
+        return self.values
+
+    def float(self):
+        return self
+
+    cpu = float
+
+
+@pytest.fixture
+def patched_model(monkeypatch):
+    """A V-JEPA 2 stand-in with the patch; `state` says what the float16 run does."""
+    state = {"autocast": False, "half": "ok", "calls": []}
+    full = np.random.default_rng(0).normal(size=(1, 3, 5, 8)).astype(np.float32)
+
+    class Autocast(nullcontext):
+        def __enter__(self):
+            state["autocast"] = True
+
+        def __exit__(self, *exc):
+            state["autocast"] = False
+
+    class Model:
+        model_name = "facebook/vjepa2-vitg-fpc64-256"
+
+        def predict_hidden_states(self, images, audio=None):
+            state["calls"].append("half" if state["autocast"] else "full")
+            if state["autocast"] and state["half"] == "error":
+                raise RuntimeError("dtype mismatch")
+            scale = 1.5 if state["autocast"] and state["half"] == "wrong" else 1
+            return FakeStates(full * scale)
+
+    torch = types.SimpleNamespace(autocast=lambda *a, **k: Autocast(), float16="float16")
+    video = types.SimpleNamespace(_HFVideoModel=Model)
+    monkeypatch.setitem(sys.modules, "torch", torch)
+    monkeypatch.setitem(sys.modules, "neuralset", types.ModuleType("neuralset"))
+    monkeypatch.setitem(sys.modules, "neuralset.extractors", types.ModuleType("extractors"))
+    monkeypatch.setitem(sys.modules, "neuralset.extractors.video", video)
+    report = {}
+    predict.use_half_precision(report)
+    return Model(), state, report
+
+
+def test_half_precision_stops_its_checks_when_it_is_accurate(patched_model):
+    model, state, report = patched_model
+    for _ in range(predict.CHECK_WINDOWS + 1):
+        model.predict_hidden_states(None)
+    assert state["calls"] == ["half", "full"] * predict.CHECK_WINDOWS + ["half"]
+    assert report["precision"]["mode"] == "float16"
+
+
+@pytest.mark.parametrize("problem", ["error", "wrong"])
+def test_a_bad_half_precision_run_goes_back_to_float32(patched_model, problem):
+    model, state, report = patched_model
+    state["half"] = problem
+    for _ in range(2):
+        assert model.predict_hidden_states(None) is not None
+    assert state["calls"] == ["half", "full", "full"]
+    assert report["precision"]["mode"] == "float32"
 
 
 def test_kernel_is_private():
