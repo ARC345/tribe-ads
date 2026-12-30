@@ -18,11 +18,13 @@ This is a validity check of a model. It makes no claim about persuasion, attenti
 2. **Predictions.** TRIBE v2 runs on a Kaggle GPU (`kaggle/`). Its output has one value for each second and each of the 20,484 vertices of the fsaverage5 cortex. TRIBE v2 already shifts its output 5 s back to compensate for the haemodynamic lag, so row t belongs to second t of the film. The runs use video and audio only: the text encoder is gated, and access is not granted yet. On a T4 the model needs 32 s of compute for each second of film, almost all of it in V-JEPA 2 (`results/speed_v1.json`). `kaggle/tribe-predict` runs V-JEPA 2 in mixed precision and checks its first windows against float32.
 3. **Labels.** `tribe_ads.labels` labels each second of the 34 shortest films (`results/labels.parquet`). Face: the YuNet detector on 2 frames per second. Speech: the Silero voice activity detector, and the word times of the Whisper transcripts from archive.org. The two speech sources disagree in 21% of the seconds, most in a cartoon, a sing-along film and a car test film, so `speech_sure` marks the seconds where the two agree. An AI agent checked the face labels by eye on 300 random seconds; no person has checked the labels yet. See `results/label_check/`.
 4. **Regions.** `tribe_ads.roi` takes the regions from the HCP-MMP1.0 atlas on fsaverage5 (`results/rois.json`). They were fixed before the first region mean was calculated. Face: the fusiform face complex (FFC). Speech: A5 and the four STS parcels (STSda, STSdp, STSva, STSvp). Controls: V1 and A1. The atlas gives group-average areas from anatomy and function. It is not a face or speech localiser. `tribe_ads.preds` averages the predictions over each region.
-5. **Statistics.** AUC for each region and label, a circular-shift null, and bootstrap intervals over films.
+5. **Statistics.** `tribe_ads.analysis` was written before the first region mean of the full run was calculated. It calculates the AUC inside each film and takes a weighted mean over the films, so a baseline difference between films cannot change the result. The null shifts the response of each film in a circle by 10 s or more (1,000 times). The 95% intervals come from a bootstrap over films. There are two primary tests: the face region for faces, and the speech region for speech. The target is an AUC above 0.7 with p below 0.025. The speech tests use only the `speech_sure` seconds.
 
 ## Results
 
 ## Limits
+
+- The circular-shift test is a little too permissive. With smooth random noise in place of the predictions, p is below 0.025 in 3.0% to 4.5% of the simulations (`results/null_check.json`). The largest AUC of the noise is 0.58, so the AUC target of 0.7 is the stricter condition.
 
 ## Reproduce
 
@@ -34,6 +36,8 @@ uv run python scripts/check_labels.py
 uv run python -m tribe_ads.roi         # downloads the atlas, then writes results/rois.json
 kaggle kernels push -p kaggle/tribe-predict --accelerator NvidiaTeslaT4
 uv run python -m tribe_ads.preds <folder with the kernel output>
+uv run python scripts/check_null.py    # is the null calibrated? (about 2 min on 4 cores)
+uv run python -m tribe_ads.analysis    # writes results/auc.json
 ```
 
 ## How this was made

@@ -1,0 +1,43 @@
+{
+  "alpha": 0.025,
+  "simulations": 400,
+  "shifts": 200,
+  "rows": [
+    {
+      "label": "face",
+      "smooth_s": 3,
+      "share_p_below_alpha": 0.045,
+      "share_p_below_0.05": 0.055,
+      "auc_mean": 0.4997,
+      "auc_sd": 0.022,
+      "auc_max": 0.5752
+    },
+    {
+      "label": "face",
+      "smooth_s": 10,
+      "share_p_below_alpha": 0.03,
+      "share_p_below_0.05": 0.0675,
+      "auc_mean": 0.5011,
+      "auc_sd": 0.0274,
+      "auc_max": 0.5825
+    },
+    {
+      "label": "speech",
+      "smooth_s": 3,
+      "share_p_below_alpha": 0.03,
+      "share_p_below_0.05": 0.055,
+      "auc_mean": 0.4988,
+      "auc_sd": 0.0168,
+      "auc_max": 0.5435
+    },
+    {
+      "label": "speech",
+      "smooth_s": 10,
+      "share_p_below_alpha": 0.0425,
+      "share_p_below_0.05": 0.08,
+      "auc_mean": 0.501,
+      "auc_sd": 0.0223,
+      "auc_max": 0.5659
+    }
+  ]
+}
