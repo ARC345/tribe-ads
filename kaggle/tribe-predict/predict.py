@@ -7,14 +7,17 @@ because the Llama-3.2-3B text encoder is gated.
 Speed: 99% of the time goes to V-JEPA 2, which TRIBE v2 runs in float32 (32 s of compute
 for each video second on a T4, see results/speed_v1.json). This script runs only V-JEPA 2
 under autocast float16. Each worker runs its first windows in both precisions; if the
-features differ by more than MAX_ERROR, the worker goes back to float32.
+features differ by more than MAX_ERROR, or if float16 raises an error, the worker goes
+back to float32.
+
+Each worker is a new interpreter. The install replaces numpy, so a fork of this process
+would mix the old numpy in memory with the new numpy on disk (this stopped version 1).
 
 Outputs in /kaggle/working: preds_<film>.npz (preds: float16, seconds x 20484 vertices;
 start: the stimulus time of each row) and predict_<worker>.json.
 """
 
 import json
-import multiprocessing
 import os
 import shutil
 import subprocess
@@ -125,8 +128,14 @@ def use_half_precision(report: dict) -> None:
     def predict_hidden_states(self, images, audio=None):
         if "vjepa2" not in self.model_name or state["mode"] == "float32":
             return original(self, images, audio)
-        with torch.autocast("cuda", dtype=torch.float16):
-            half = original(self, images, audio)
+        try:
+            with torch.autocast("cuda", dtype=torch.float16):
+                half = original(self, images, audio)
+        except RuntimeError as error:  # includes out of memory
+            state["mode"], state["error"] = "float32", str(error)[:500]
+            half = None
+        if half is None:  # outside the except block, so that the failed run frees its memory
+            return original(self, images, audio)
         half_features = features(half)
         if len(state["errors"]) < CHECK_WINDOWS:
             half = half.cpu()  # free the GPU for the float32 run
@@ -208,6 +217,15 @@ def pip_install(*specs: str) -> None:
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", *specs], check=True)
 
 
+def run_workers(script: Path, gpus: int, deadline: float) -> list[int]:
+    """Run one worker for each GPU, each in a new interpreter. Returns the exit codes."""
+    workers = [
+        subprocess.Popen([sys.executable, str(script), "--worker", str(gpu), str(deadline)])
+        for gpu in range(gpus)
+    ]
+    return [w.wait() for w in workers]
+
+
 def main() -> None:
     deadline = time.time() + BUDGET_S
     (TMP / "claims").mkdir(parents=True, exist_ok=True)
@@ -215,17 +233,16 @@ def main() -> None:
     query = "import torch; print(torch.__version__.split('+')[0], torch.cuda.device_count())"
     version, gpus = subprocess.check_output([sys.executable, "-c", query], text=True).split()
     pip_install(f"torchaudio=={version}")  # the image has a version for another torch
-    # This process never imports torch, so a fork is safe.
-    fork = multiprocessing.get_context("fork")
-    workers = [fork.Process(target=work, args=(i, deadline)) for i in range(int(gpus))]
-    for w in workers:
-        w.start()
-    for w in workers:
-        w.join()
+    script = Path(main.__code__.co_filename)  # Kaggle runs this in a notebook, maybe no __file__
+    print("worker exit codes:", run_workers(script, int(gpus), deadline), flush=True)
     shutil.rmtree(TMP, ignore_errors=True)
     if not list(OUT.glob("preds_*.npz")):
         raise SystemExit("no film has predictions")
 
 
 if __name__ == "__main__":
-    main()
+    if "--worker" in sys.argv:
+        gpu_arg, deadline_arg = sys.argv[sys.argv.index("--worker") + 1:][:2]
+        work(int(gpu_arg), float(deadline_arg))
+    else:
+        main()
