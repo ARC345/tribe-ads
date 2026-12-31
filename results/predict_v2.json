@@ -1,0 +1,64 @@
+{
+  "source": "Output of the private Kaggle kernel arc345/tribe-ads-predict, version 2",
+  "note": "The predictions are TRIBE v2 output, not brain measurements.",
+  "films": [
+    "Oldsmobi1941_3",
+    "Oldsmobi1941_4",
+    "Oldsmobi1941_5",
+    "TripThe1939",
+    "DefenseC1941",
+    "Oldsmobi1941_2",
+    "Oldsmobi1941",
+    "LuckyStr1948_2",
+    "TimeSave1936",
+    "Cheerios1960",
+    "ExtraEss1938",
+    "FilmMyst1937",
+    "LuckyStr1948",
+    "PartyMag1938",
+    "Nonesuch1934",
+    "SheCaugh1940",
+    "TrueExpe1938",
+    "RoadstoR1950",
+    "RoadstoR1950_2",
+    "Wonderfu1960",
+    "OldsMinu1948",
+    "Televisi1970",
+    "ToMarket1942_2",
+    "Chevrole1937_4",
+    "Corvairi1960",
+    "InMyMerr1932",
+    "Behindth1935",
+    "Adventur1948",
+    "Chevrole1938"
+  ],
+  "films_without_predictions": [
+    "SkyBillb1935",
+    "DowntheG1935",
+    "Chevrole1936_2",
+    "OtherFel1937",
+    "Chevrole1935_3"
+  ],
+  "labelled_seconds": 4741,
+  "compute_s_per_video_s": 9.07,
+  "gpu_hours": 11.96,
+  "peak_vram_gib": 10.68,
+  "gpus": [
+    "Tesla T4",
+    "Tesla T4"
+  ],
+  "torch": "2.6.0+cu124",
+  "precision": [
+    "float16",
+    "float16"
+  ],
+  "largest_float16_feature_error": 0.003631622044418387,
+  "float32_windows": 0,
+  "failed": [],
+  "float32_check": {
+    "film": "Oldsmobi1941_5",
+    "mean_vertex_r": 0.999999,
+    "min_vertex_r": 0.999996,
+    "relative_error": 0.000849
+  }
+}
