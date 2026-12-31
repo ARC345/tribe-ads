@@ -2,7 +2,8 @@
 
 It replaces the predictions with smooth random noise that has no relation to the labels, and
 counts how often each primary label gives p < ALPHA. A calibrated test does so in about 2.5%
-of the simulations. No TRIBE v2 prediction is used. It writes results/null_check.json.
+of the simulations. It uses the films of the analysis, but no TRIBE v2 prediction value.
+It writes results/null_check.json.
 """
 
 import json
@@ -27,8 +28,11 @@ def smooth_noise(rng, n: int, sd: float) -> np.ndarray:
 
 
 def label_films(label: str) -> list[tuple[np.ndarray, np.ndarray]]:
+    predicted = set(pq.read_table("results/roi_series.parquet", columns=["film"])["film"].to_pylist())
     films: dict[str, list] = {}
     for r in pq.read_table("results/labels.parquet").to_pylist():
+        if r["film"] not in predicted:
+            continue
         keep = r[LABELS[label]] if LABELS[label] else True
         films.setdefault(r["film"], []).append((r["second"], r[label], keep))
     out = []
@@ -61,7 +65,8 @@ def main() -> None:
                     "auc_sd": round(float(aucs.std()), 4),
                     "auc_max": round(float(aucs.max()), 4),
                 })
-    report = {"alpha": ALPHA, "simulations": SIMULATIONS, "shifts": SHIFTS, "rows": rows}
+    report = {"alpha": ALPHA, "simulations": SIMULATIONS, "shifts": SHIFTS,
+              "films": len(label_films("face")), "rows": rows}
     Path("results/null_check.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
 
