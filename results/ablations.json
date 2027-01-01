@@ -1,0 +1,641 @@
+{
+  "note": "Exploratory: written after the primary result was known, with no correction for the number of tests. The responses are TRIBE v2 predictions.",
+  "shifts": 1000,
+  "bootstraps": 2000,
+  "seed": 52,
+  "large_face_height": 0.136,
+  "cartoons": [
+    "InMyMerr1932",
+    "Adventur1948"
+  ],
+  "face_by_speech": [
+    {
+      "region": "face",
+      "label": "face",
+      "subset": "all seconds",
+      "auc": 0.5909,
+      "interval_95": [
+        0.5199,
+        0.6544
+      ],
+      "null_95": [
+        0.4357,
+        0.5425
+      ],
+      "p": 0.001,
+      "films": 25,
+      "positive_seconds": 918,
+      "negative_seconds": 3823
+    },
+    {
+      "region": "face",
+      "label": "face",
+      "subset": "speech seconds",
+      "auc": 0.6011,
+      "interval_95": [
+        0.5495,
+        0.6672
+      ],
+      "null_95": [
+        0.4281,
+        0.5481
+      ],
+      "p": 0.001,
+      "films": 24,
+      "positive_seconds": 521,
+      "negative_seconds": 1751
+    },
+    {
+      "region": "face",
+      "label": "face",
+      "subset": "silent seconds",
+      "auc": 0.6378,
+      "interval_95": [
+        0.5612,
+        0.7189
+      ],
+      "null_95": [
+        0.4161,
+        0.5635
+      ],
+      "p": 0.001,
+      "films": 22,
+      "positive_seconds": 185,
+      "negative_seconds": 1124
+    },
+    {
+      "region": "speech",
+      "label": "face",
+      "subset": "all seconds",
+      "auc": 0.617,
+      "interval_95": [
+        0.5396,
+        0.6833
+      ],
+      "null_95": [
+        0.442,
+        0.5309
+      ],
+      "p": 0.001,
+      "films": 25,
+      "positive_seconds": 918,
+      "negative_seconds": 3823
+    },
+    {
+      "region": "speech",
+      "label": "face",
+      "subset": "speech seconds",
+      "auc": 0.6195,
+      "interval_95": [
+        0.5355,
+        0.6875
+      ],
+      "null_95": [
+        0.4365,
+        0.542
+      ],
+      "p": 0.001,
+      "films": 24,
+      "positive_seconds": 521,
+      "negative_seconds": 1751
+    },
+    {
+      "region": "speech",
+      "label": "face",
+      "subset": "silent seconds",
+      "auc": 0.6469,
+      "interval_95": [
+        0.5768,
+        0.7341
+      ],
+      "null_95": [
+        0.4155,
+        0.5522
+      ],
+      "p": 0.001,
+      "films": 22,
+      "positive_seconds": 185,
+      "negative_seconds": 1124
+    }
+  ],
+  "hemispheres": [
+    {
+      "region": "face",
+      "label": "face",
+      "subset": "lh",
+      "auc": 0.6045,
+      "interval_95": [
+        0.5298,
+        0.6714
+      ],
+      "null_95": [
+        0.4359,
+        0.5421
+      ],
+      "p": 0.001,
+      "films": 25,
+      "positive_seconds": 918,
+      "negative_seconds": 3823
+    },
+    {
+      "region": "face",
+      "label": "face",
+      "subset": "rh",
+      "auc": 0.579,
+      "interval_95": [
+        0.5135,
+        0.6406
+      ],
+      "null_95": [
+        0.4382,
+        0.5443
+      ],
+      "p": 0.001,
+      "films": 25,
+      "positive_seconds": 918,
+      "negative_seconds": 3823
+    },
+    {
+      "region": "speech",
+      "label": "speech",
+      "subset": "lh",
+      "auc": 0.8156,
+      "interval_95": [
+        0.7782,
+        0.8539
+      ],
+      "null_95": [
+        0.4326,
+        0.5139
+      ],
+      "p": 0.001,
+      "films": 28,
+      "positive_seconds": 2272,
+      "negative_seconds": 1309
+    },
+    {
+      "region": "speech",
+      "label": "speech",
+      "subset": "rh",
+      "auc": 0.7898,
+      "interval_95": [
+        0.7396,
+        0.8357
+      ],
+      "null_95": [
+        0.436,
+        0.5184
+      ],
+      "p": 0.001,
+      "films": 28,
+      "positive_seconds": 2272,
+      "negative_seconds": 1309
+    }
+  ],
+  "film_groups": [
+    {
+      "region": "face",
+      "label": "face",
+      "subset": "colour",
+      "auc": 0.6262,
+      "interval_95": [
+        0.565,
+        0.7089
+      ],
+      "null_95": [
+        0.4265,
+        0.5627
+      ],
+      "p": 0.001,
+      "films": 9,
+      "positive_seconds": 440,
+      "negative_seconds": 1587
+    },
+    {
+      "region": "face",
+      "label": "face",
+      "subset": "black and white",
+      "auc": 0.558,
+      "interval_95": [
+        0.44,
+        0.6636
+      ],
+      "null_95": [
+        0.418,
+        0.5672
+      ],
+      "p": 0.03497,
+      "films": 16,
+      "positive_seconds": 478,
+      "negative_seconds": 2236
+    },
+    {
+      "region": "face",
+      "label": "face",
+      "subset": "no cartoons",
+      "auc": 0.6184,
+      "interval_95": [
+        0.5699,
+        0.6793
+      ],
+      "null_95": [
+        0.4372,
+        0.5386
+      ],
+      "p": 0.001,
+      "films": 23,
+      "positive_seconds": 808,
+      "negative_seconds": 3097
+    },
+    {
+      "region": "speech",
+      "label": "speech",
+      "subset": "colour",
+      "auc": 0.8372,
+      "interval_95": [
+        0.77,
+        0.8926
+      ],
+      "null_95": [
+        0.4144,
+        0.5539
+      ],
+      "p": 0.001,
+      "films": 8,
+      "positive_seconds": 673,
+      "negative_seconds": 721
+    },
+    {
+      "region": "speech",
+      "label": "speech",
+      "subset": "black and white",
+      "auc": 0.7864,
+      "interval_95": [
+        0.7349,
+        0.8361
+      ],
+      "null_95": [
+        0.424,
+        0.5166
+      ],
+      "p": 0.001,
+      "films": 20,
+      "positive_seconds": 1599,
+      "negative_seconds": 588
+    },
+    {
+      "region": "speech",
+      "label": "speech",
+      "subset": "no cartoons",
+      "auc": 0.8174,
+      "interval_95": [
+        0.7805,
+        0.8524
+      ],
+      "null_95": [
+        0.4342,
+        0.5146
+      ],
+      "p": 0.001,
+      "films": 27,
+      "positive_seconds": 2224,
+      "negative_seconds": 980
+    }
+  ],
+  "face_size": [
+    {
+      "region": "face",
+      "label": "face",
+      "subset": "large faces",
+      "auc": 0.6401,
+      "interval_95": [
+        0.5858,
+        0.6971
+      ],
+      "null_95": [
+        0.4153,
+        0.5465
+      ],
+      "p": 0.001,
+      "films": 21,
+      "positive_seconds": 398,
+      "negative_seconds": 3823
+    },
+    {
+      "region": "face",
+      "label": "face",
+      "subset": "small faces",
+      "auc": 0.5551,
+      "interval_95": [
+        0.4629,
+        0.6521
+      ],
+      "null_95": [
+        0.4263,
+        0.5609
+      ],
+      "p": 0.03896,
+      "films": 24,
+      "positive_seconds": 520,
+      "negative_seconds": 3823
+    }
+  ],
+  "differences": [
+    {
+      "label": "face",
+      "a": "face",
+      "b": "speech",
+      "difference": -0.0261,
+      "interval_95": [
+        -0.0957,
+        0.0547
+      ]
+    },
+    {
+      "label": "face",
+      "a": "face",
+      "b": "visual_control",
+      "difference": 0.1267,
+      "interval_95": [
+        0.0619,
+        0.1841
+      ]
+    },
+    {
+      "label": "face",
+      "a": "face",
+      "b": "auditory_control",
+      "difference": 0.0812,
+      "interval_95": [
+        0.0109,
+        0.1504
+      ]
+    },
+    {
+      "label": "speech",
+      "a": "speech",
+      "b": "face",
+      "difference": 0.34,
+      "interval_95": [
+        0.2956,
+        0.3837
+      ]
+    },
+    {
+      "label": "speech",
+      "a": "speech",
+      "b": "visual_control",
+      "difference": 0.3781,
+      "interval_95": [
+        0.3286,
+        0.4198
+      ]
+    },
+    {
+      "label": "speech",
+      "a": "speech",
+      "b": "auditory_control",
+      "difference": 0.1245,
+      "interval_95": [
+        0.064,
+        0.1781
+      ]
+    },
+    {
+      "label": "face",
+      "a": "large faces",
+      "b": "small faces",
+      "difference": 0.0849,
+      "interval_95": [
+        -0.0164,
+        0.1977
+      ]
+    },
+    {
+      "label": "face",
+      "a": "face right",
+      "b": "face left",
+      "difference": -0.0255,
+      "interval_95": [
+        -0.0376,
+        -0.0138
+      ]
+    },
+    {
+      "label": "face",
+      "a": "face colour",
+      "b": "face black and white",
+      "difference": 0.0683,
+      "interval_95": [
+        -0.0555,
+        0.2152
+      ]
+    },
+    {
+      "label": "speech",
+      "a": "speech right",
+      "b": "speech left",
+      "difference": -0.0258,
+      "interval_95": [
+        -0.0455,
+        -0.0132
+      ]
+    },
+    {
+      "label": "speech",
+      "a": "speech colour",
+      "b": "speech black and white",
+      "difference": 0.0508,
+      "interval_95": [
+        -0.033,
+        0.1278
+      ]
+    }
+  ],
+  "lags": [
+    {
+      "region": "face",
+      "label": "face",
+      "auc": {
+        "-5": 0.5085,
+        "-4": 0.5188,
+        "-3": 0.5349,
+        "-2": 0.5527,
+        "-1": 0.5662,
+        "0": 0.5767,
+        "1": 0.5787,
+        "2": 0.5747,
+        "3": 0.5737,
+        "4": 0.5707,
+        "5": 0.5695
+      }
+    },
+    {
+      "region": "face",
+      "label": "speech",
+      "auc": {
+        "-5": 0.4827,
+        "-4": 0.4782,
+        "-3": 0.471,
+        "-2": 0.456,
+        "-1": 0.4439,
+        "0": 0.428,
+        "1": 0.4178,
+        "2": 0.4208,
+        "3": 0.4278,
+        "4": 0.4505,
+        "5": 0.4648
+      }
+    },
+    {
+      "region": "speech",
+      "label": "face",
+      "auc": {
+        "-5": 0.5255,
+        "-4": 0.5461,
+        "-3": 0.5693,
+        "-2": 0.5846,
+        "-1": 0.5929,
+        "0": 0.5979,
+        "1": 0.5921,
+        "2": 0.5822,
+        "3": 0.5718,
+        "4": 0.5598,
+        "5": 0.5505
+      }
+    },
+    {
+      "region": "speech",
+      "label": "speech",
+      "auc": {
+        "-5": 0.5508,
+        "-4": 0.5784,
+        "-3": 0.6245,
+        "-2": 0.7015,
+        "-1": 0.7666,
+        "0": 0.7725,
+        "1": 0.7456,
+        "2": 0.7014,
+        "3": 0.6678,
+        "4": 0.6197,
+        "5": 0.5836
+      }
+    },
+    {
+      "region": "visual_control",
+      "label": "face",
+      "auc": {
+        "-5": 0.4514,
+        "-4": 0.4461,
+        "-3": 0.446,
+        "-2": 0.4508,
+        "-1": 0.4559,
+        "0": 0.4657,
+        "1": 0.4735,
+        "2": 0.4724,
+        "3": 0.4751,
+        "4": 0.4763,
+        "5": 0.4775
+      }
+    },
+    {
+      "region": "visual_control",
+      "label": "speech",
+      "auc": {
+        "-5": 0.4841,
+        "-4": 0.4886,
+        "-3": 0.48,
+        "-2": 0.4635,
+        "-1": 0.4353,
+        "0": 0.4233,
+        "1": 0.4188,
+        "2": 0.426,
+        "3": 0.4366,
+        "4": 0.4467,
+        "5": 0.4514
+      }
+    },
+    {
+      "region": "auditory_control",
+      "label": "face",
+      "auc": {
+        "-5": 0.4812,
+        "-4": 0.4919,
+        "-3": 0.5014,
+        "-2": 0.5042,
+        "-1": 0.5044,
+        "0": 0.504,
+        "1": 0.5058,
+        "2": 0.5012,
+        "3": 0.4987,
+        "4": 0.497,
+        "5": 0.4962
+      }
+    },
+    {
+      "region": "auditory_control",
+      "label": "speech",
+      "auc": {
+        "-5": 0.5426,
+        "-4": 0.5908,
+        "-3": 0.6592,
+        "-2": 0.7474,
+        "-1": 0.7422,
+        "0": 0.6864,
+        "1": 0.6078,
+        "2": 0.5516,
+        "3": 0.5132,
+        "4": 0.4858,
+        "5": 0.4554
+      }
+    }
+  ],
+  "leave_one_film_out": [
+    {
+      "region": "face",
+      "label": "face",
+      "range": [
+        0.5812,
+        0.6174
+      ]
+    },
+    {
+      "region": "speech",
+      "label": "speech",
+      "range": [
+        0.7958,
+        0.8174
+      ]
+    }
+  ],
+  "window_steps": [
+    {
+      "region": "face",
+      "window_s": 100,
+      "edges": 30,
+      "median_step_at_edges": 0.0835,
+      "median_step_elsewhere": 0.026
+    },
+    {
+      "region": "speech",
+      "window_s": 100,
+      "edges": 30,
+      "median_step_at_edges": 0.1036,
+      "median_step_elsewhere": 0.0316
+    },
+    {
+      "region": "visual_control",
+      "window_s": 100,
+      "edges": 30,
+      "median_step_at_edges": 0.071,
+      "median_step_elsewhere": 0.0226
+    },
+    {
+      "region": "auditory_control",
+      "window_s": 100,
+      "edges": 30,
+      "median_step_at_edges": 0.0729,
+      "median_step_elsewhere": 0.027
+    }
+  ]
+}
