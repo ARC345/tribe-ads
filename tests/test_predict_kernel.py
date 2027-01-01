@@ -21,6 +21,12 @@ def test_film_list_is_the_labelled_films_from_short_to_long():
     assert predict.FILMS == [(name, film["seconds"]) for name, film in films.items()]
 
 
+def test_the_second_run_has_only_the_films_without_predictions():
+    first_run = json.loads((REPO / "results/predict_v2.json").read_text())
+    names = [name for name, _ in predict.FILMS[predict.FIRST:]]
+    assert names == first_run["films_without_predictions"]
+
+
 def test_two_workers_never_get_the_same_film(tmp_path):
     films = [("a", 10), ("b", 20), ("c", 30)]
     got = [predict.claim(films, tmp_path, lambda s: True) for _ in range(4)]

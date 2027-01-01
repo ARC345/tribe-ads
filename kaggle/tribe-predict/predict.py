@@ -81,6 +81,10 @@ FILMS = [
     ("Chevrole1935_3", 499),
 ]
 
+# The first run (kernel tribe-ads-predict, version 2) predicted the 29 shortest films. This
+# version predicts the other 5. Set FIRST = 0 to predict all films.
+FIRST = 29
+
 
 def fits(seconds: float, rate: float, left_s: float) -> bool:
     """True if a film of this length ends in the time that is left, with a 10% margin."""
@@ -191,7 +195,7 @@ def work(gpu: int, deadline: float) -> None:
         cache = TMP / f"cache_{gpu}"
         model = TribeModel.from_pretrained("facebook/tribev2", cache_folder=str(cache))
         rate = START_RATE
-        while film := claim(FILMS, TMP / "claims",
+        while film := claim(FILMS[FIRST:], TMP / "claims",
                             lambda s, rate=rate: fits(s, rate, deadline - time.time())):
             try:
                 done = predict_film(model, film[0])

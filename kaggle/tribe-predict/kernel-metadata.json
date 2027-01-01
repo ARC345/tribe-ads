@@ -1,6 +1,6 @@
 {
-  "id": "arc345/tribe-ads-predict",
-  "title": "tribe-ads-predict",
+  "id": "arc345/tribe-ads-predict-rest",
+  "title": "tribe-ads-predict-rest",
   "code_file": "predict.py",
   "language": "python",
   "kernel_type": "script",
