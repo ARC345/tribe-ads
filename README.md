@@ -15,7 +15,7 @@ This is a validity check of a model. It makes no claim about persuasion, attenti
 ## Method
 
 1. **Stimuli.** `tribe_ads.catalog` reads the archive.org catalogue (collection `prelinger`, subject `advertising`) and keeps the public-domain items. On 2026-12-27 it found 99 items, and 89 of them have a runtime (46,237 s in total). The shortest films come first until the GPU budget is full. See `results/catalog.csv`.
-2. **Predictions.** TRIBE v2 runs on a Kaggle GPU (`kaggle/`). Its output has one value for each second and each of the 20,484 vertices of the fsaverage5 cortex. TRIBE v2 already shifts its output 5 s back to compensate for the haemodynamic lag, so row t belongs to second t of the film. The runs use video and audio only: the text encoder is gated, and access is not granted yet. In float32, a T4 needs 32 s of compute for each second of film, almost all of it in V-JEPA 2 (`results/speed_v1.json`). `kaggle/tribe-predict` runs V-JEPA 2 in mixed precision, which needs 9 s. The run gave predictions for 29 of the 34 labelled films (4,741 s). The GPU time limit removed the 5 longest films. For one film, the relative error against float32 is 0.08% (`results/predict_v2.json`).
+2. **Predictions.** TRIBE v2 runs on a Kaggle GPU (`kaggle/`). Its output has one value for each second and each of the 20,484 vertices of the fsaverage5 cortex. TRIBE v2 already shifts its output 5 s back to compensate for the haemodynamic lag, so row t belongs to second t of the film. The runs use video and audio only: the text encoder is gated, and the one attempt with text stopped because Kaggle did not give the access token to the kernel (`results/smoke_v7.json`). In float32, a T4 needs 32 s of compute for each second of film, almost all of it in V-JEPA 2 (`results/speed_v1.json`). `kaggle/tribe-predict` runs V-JEPA 2 in mixed precision, which needs 9 s. The run gave predictions for 29 of the 34 labelled films (4,741 s). The GPU time limit removed the 5 longest films. For one film, the relative error against float32 is 0.08% (`results/predict_v2.json`).
 3. **Labels.** `tribe_ads.labels` labels each second of the 34 shortest films (`results/labels.parquet`). Face: the YuNet detector on 2 frames per second. Speech: the Silero voice activity detector, and the word times of the Whisper transcripts from archive.org. The two speech sources disagree in 21% of the seconds, most in a cartoon, a sing-along film and a car test film, so `speech_sure` marks the seconds where the two agree. An AI agent checked the face labels by eye on 300 random seconds; no person has checked the labels yet. See `results/label_check/`.
 4. **Regions.** `tribe_ads.roi` takes the regions from the HCP-MMP1.0 atlas on fsaverage5 (`results/rois.json`). They were fixed before the first region mean was calculated. Face: the fusiform face complex (FFC). Speech: A5 and the four STS parcels (STSda, STSdp, STSva, STSvp). Controls: V1 and A1. The atlas gives group-average areas from anatomy and function. It is not a face or speech localiser. `tribe_ads.preds` averages the predictions over each region.
 5. **Statistics.** `tribe_ads.analysis` was written before the first region mean of the full run was calculated. It calculates the AUC inside each film and takes a weighted mean over the films, so a baseline difference between films cannot change the result. The null shifts the response of each film in a circle by 10 s or more (1,000 times). The 95% intervals come from a bootstrap over films. There are two primary tests: the face region for faces, and the speech region for speech. The target is an AUC above 0.7 with p below 0.025. The speech tests use only the `speech_sure` seconds.
@@ -26,7 +26,7 @@ These are preliminary results. The values are TRIBE v2 predictions, not brain me
 
 - **Speech: the target is met.** The predicted response of the speech region separates seconds with and without speech (AUC 0.805). The primary auditory control A1 also carries speech information, but less (0.681).
 - **Faces: the target is not met.** The predicted response of the face region is above the shift null (AUC 0.591), but it is below the target of 0.7.
-- **The face result is not specific to the face region.** The speech region separates the face seconds at least as well (0.617). A possible cause is that people in these films often speak when their faces are visible. This analysis does not test that cause.
+- **The face result is not specific to the face region.** The speech region separates the face seconds at least as well (0.617). Overlap with speech does not explain this: the speech region also separates the face seconds when nobody speaks (see the exploratory tests).
 
 | Label | Region | Test | AUC | 95% interval | Null 95% range | p | Films |
 |---|---|---|---|---|---|---|---|
@@ -41,12 +41,67 @@ These are preliminary results. The values are TRIBE v2 predictions, not brain me
 
 Each film is one unit: the AUC is calculated inside the film, then averaged with weights. A film counts only if it has seconds of both classes. With 1,000 shifts, the smallest possible p is 0.001. The primary tests, the regions and the target were fixed before the analysis. The control rows have no correction for multiple tests. `results/auc.json` has the value of each film.
 
+![AUC of each region for each label, with the shift null](results/figures/auc.png)
+
+![Predicted response of the face and speech regions in one film](results/figures/time_course.png)
+
+The film in the second figure is the one with AUC values nearest to the overall values. It is not the best case.
+
+### Exploratory tests
+
+These tests were written after the primary result was known. They have no correction for the number of tests, and they do not change the primary result. All values are in `results/ablations.json`.
+
+- **Overlap with speech does not explain the face result.** The speech region separates the face seconds in speech seconds (0.620) and in silent seconds (0.647). The data do not show a difference between the face region and the speech region for faces.
+- **Large faces are possibly easier.** The AUC of the face region is 0.640 for large faces and 0.555 for small faces, but the interval of the difference includes zero. A face is large if its height is at least 13.6% of the frame, which is the median of the labelled faces.
+- **No group of films meets the target for faces.** Without the two cartoons, the AUC is 0.618. The cartoons were selected after their AUC values were known. If one film is removed, the face AUC stays between 0.581 and 0.617, and the speech AUC stays between 0.796 and 0.817.
+- **Colour has no clear effect.** The intervals of both differences between colour and black-and-white films include zero.
+- **The left hemisphere is a little better** for both labels (by about 0.026).
+- **The timing is correct for the speech region.** Its AUC is highest with no time shift. A1 is highest when its response is 1 to 2 s before the label. For faces, the curve is almost flat after 0 s.
+
+| Label | Region | Seconds or films | AUC | 95% interval | Films |
+|---|---|---|---|---|---|
+| face | face | speech seconds | 0.601 | 0.549 to 0.667 | 24 |
+| face | face | silent seconds | 0.638 | 0.561 to 0.719 | 22 |
+| face | speech | speech seconds | 0.620 | 0.535 to 0.688 | 24 |
+| face | speech | silent seconds | 0.647 | 0.577 to 0.734 | 22 |
+| face | face | large faces | 0.640 | 0.586 to 0.697 | 21 |
+| face | face | small faces | 0.555 | 0.463 to 0.652 | 24 |
+| face | face | colour | 0.626 | 0.565 to 0.709 | 9 |
+| face | face | black and white | 0.558 | 0.440 to 0.664 | 16 |
+| face | face | no cartoons | 0.618 | 0.570 to 0.679 | 23 |
+| speech | speech | colour | 0.837 | 0.770 to 0.893 | 8 |
+| speech | speech | black and white | 0.786 | 0.735 to 0.836 | 20 |
+| speech | speech | no cartoons | 0.817 | 0.780 to 0.852 | 27 |
+| face | face | left hemisphere | 0.605 | 0.530 to 0.671 | 25 |
+| face | face | right hemisphere | 0.579 | 0.513 to 0.641 | 25 |
+| speech | speech | left hemisphere | 0.816 | 0.778 to 0.854 | 28 |
+| speech | speech | right hemisphere | 0.790 | 0.740 to 0.836 | 28 |
+
+| Label | Difference | AUC difference | 95% interval |
+|---|---|---|---|
+| face | face minus speech | -0.026 | -0.096 to +0.055 |
+| face | face minus visual control | +0.127 | +0.062 to +0.184 |
+| face | face minus auditory control | +0.081 | +0.011 to +0.150 |
+| speech | speech minus face | +0.340 | +0.296 to +0.384 |
+| speech | speech minus visual control | +0.378 | +0.329 to +0.420 |
+| speech | speech minus auditory control | +0.124 | +0.064 to +0.178 |
+| face | large faces minus small faces | +0.085 | -0.016 to +0.198 |
+| face | face right minus face left | -0.025 | -0.038 to -0.014 |
+| face | face colour minus face black and white | +0.068 | -0.056 to +0.215 |
+| speech | speech right minus speech left | -0.026 | -0.045 to -0.013 |
+| speech | speech colour minus speech black and white | +0.051 | -0.033 to +0.128 |
+
+![AUC for time shifts of -5 to +5 seconds](results/figures/lags.png)
+
+In this figure, each shift uses the same label seconds, without the first and last 5 s of each film. So the values at 0 s are a little different from the first table.
+
 ## Limits
 
 - The circular-shift test is too permissive. With smooth random noise in place of the predictions, p is below 0.025 in 2.0% to 5.8% of the simulations (`results/null_check.json`). The largest AUC of the noise is 0.588. The face result (0.591) is only a little above it, so read its p value with care.
 - The face labels have errors: precision 0.84 and recall 0.82 on 300 seconds that an AI agent checked by eye. Label errors usually move an AUC toward 0.5. No person has checked the speech labels by ear.
 - The 5 longest labelled films have no predictions, because the GPU time limit came first.
 - The regions are group-average atlas areas, not localisers of one person.
+- The predictions have steps at each multiple of 100 s. The median step there is about 3 times as large as at other seconds in all four regions (`window_steps` in `results/ablations.json`). The probable cause is that the model starts a new window there. This project does not correct it.
 - The runs use video and audio only, without the text input of TRIBE v2.
 
 ## Reproduce
@@ -57,11 +112,14 @@ uv run pytest
 uv run python -m tribe_ads.labels      # downloads 0.7 GB of films, then labels them
 uv run python scripts/check_labels.py
 uv run python -m tribe_ads.roi         # downloads the atlas, then writes results/rois.json
-kaggle kernels push -p kaggle/tribe-predict --accelerator NvidiaTeslaT4
+kaggle kernels push -p kaggle/tribe-predict --accelerator NvidiaTeslaT4  # set FIRST = 0 for all films
 uv run python -m tribe_ads.preds <folder with the kernel output>
 uv run python scripts/check_null.py    # is the null calibrated? (about 2 min on 4 cores)
 uv run python -m tribe_ads.analysis    # writes results/auc.json
-uv run python scripts/results_table.py # prints the table above
+uv run python scripts/film_colour.py   # colour or black and white (needs the films)
+uv run python -m tribe_ads.ablations   # writes results/ablations.json
+uv run python scripts/results_table.py # prints the tables above
+uv run python scripts/make_figures.py  # writes results/figures/
 ```
 
 ## How this was made
