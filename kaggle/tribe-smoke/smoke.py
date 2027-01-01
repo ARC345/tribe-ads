@@ -4,10 +4,10 @@ It records: the install route, versions, GPU, peak VRAM, time for each stage,
 and the prediction shape, in /kaggle/working/smoke.json and in the log. It saves
 the predictions as float16 in /kaggle/working/preds_<id>_<run>.npy.
 
-Two runs: "av" (video + audio, no gated model) and then "avt" (with text). TRIBE v2
-fills a missing modality with zeros. The "avt" run needs a Kaggle secret named HF_TOKEN
-with access to meta-llama/Llama-3.2-3B. If it fails, the "av" result stays. The token
-is never printed.
+This version runs the ad with text ("avt"). The result with video + audio only is in
+results/smoke_v6.json and results/preds/. The run needs a Kaggle secret named HF_TOKEN with
+access to meta-llama/Llama-3.2-3B. The script checks this before the slow install, so a bad
+secret costs seconds of GPU time. The token is never printed.
 """
 
 import json
@@ -24,6 +24,7 @@ os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 OUT = Path("/kaggle/working")
 CLIP_ID = "Oldsmobi1941_5"  # 47 s, the shortest item in results/catalog.csv
 CLIP_URL = f"https://archive.org/download/{CLIP_ID}/{CLIP_ID}.mp4"
+LLAMA_URL = "https://huggingface.co/meta-llama/Llama-3.2-3B/resolve/main/config.json"
 INSTALLS = {
     "main": "tribev2[plotting] @ git+https://github.com/facebookresearch/tribev2.git",
     # Community fix for the neuralset/exca import error (tribev2 issues #65 and #69).
@@ -66,6 +67,16 @@ def can_import() -> bool:
 
 
 def main() -> None:
+    with stage("hf_secret"):
+        from kaggle_secrets import UserSecretsClient
+
+        # huggingface_hub reads this variable. Do not import it before the install.
+        os.environ["HF_TOKEN"] = UserSecretsClient().get_secret("HF_TOKEN")
+    with stage("llama_access"):
+        headers = {"Authorization": f"Bearer {os.environ['HF_TOKEN']}"}
+        with urllib.request.urlopen(urllib.request.Request(LLAMA_URL, headers=headers)) as r:
+            report["llama_access"] = r.status
+
     with stage("install"):
         route = None
         if pip_install(INSTALLS["main"]) and can_import():
@@ -96,9 +107,7 @@ def main() -> None:
     with stage("download"):
         urllib.request.urlretrieve(CLIP_URL, clip)
 
-    import pandas as pd
     from tribev2 import TribeModel
-    from tribev2.demo_utils import get_audio_and_text_events
 
     with stage("load_model"):
         model = TribeModel.from_pretrained("facebook/tribev2", cache_folder=str(OUT / "cache"))
@@ -124,21 +133,6 @@ def main() -> None:
         }
         np.save(OUT / f"preds_{CLIP_ID}_{name}.npy", preds.astype(np.float16))
         save()
-
-    event = {
-        "type": "Video",
-        "filepath": str(clip),
-        "start": 0,
-        "timeline": "default",
-        "subject": "default",
-    }
-    run("av", lambda: get_audio_and_text_events(pd.DataFrame([event]), audio_only=True))
-
-    with stage("hf_login"):
-        from huggingface_hub import login
-        from kaggle_secrets import UserSecretsClient
-
-        login(token=UserSecretsClient().get_secret("HF_TOKEN"))
 
     run("avt", lambda: model.get_events_dataframe(video_path=str(clip)))
 
