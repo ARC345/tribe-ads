@@ -7,3 +7,7 @@ data/
 report/*.aux
 report/*.log
 report/*.out
+report/*.bbl
+report/*.blg
+report/*.fls
+report/*.fdb_latexmk

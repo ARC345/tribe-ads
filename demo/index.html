@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRIBE v2 on public-domain ads</title>
+<style>
+:root { color-scheme: light dark;
+  --bg: #fcfcfb; --ink: #191919; --muted: #5c5c5a; --rule: #dddcd8; --band: #e3e2de;
+  --face: #257de0; --speech: #f47230; --visual_control: #00b894; --auditory_control: #6a4ce2; }
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #1a1a19; --ink: #f2f1ed; --muted: #b0afa9; --rule: #3b3b38; --band: #383835;
+  --face: #3987e5; --speech: #d95926; --visual_control: #199e70; --auditory_control: #9085e9; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
+p { max-width: 70ch; margin: 0 0 12px; }
+.note { font-weight: 600; }
+.muted, figcaption { color: var(--muted); font-size: .875rem; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; margin: 20px 0 16px; }
+label { display: grid; gap: 4px; font-size: .875rem; color: var(--muted); min-width: 0; max-width: 100%; grid-template-columns: minmax(0, 1fr); }
+select { font: inherit; font-size: 1rem; color: var(--ink); background: var(--bg); max-width: 100%;
+  border: 1px solid var(--muted); border-radius: 6px; padding: 8px; min-height: 44px; }
+:focus-visible { outline: 2px solid var(--face); outline-offset: 2px; }
+.grid { display: grid; gap: 24px; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
+@media (max-width: 800px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+video { width: 100%; aspect-ratio: 4 / 3; background: #000; border-radius: 6px; display: block; }
+.now { font-variant-numeric: tabular-nums; margin: 8px 0; }
+figure { margin: 0 0 14px; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; font-size: .875rem; }
+.head b::before { content: ""; display: inline-block; width: 14px; height: 3px; border-radius: 2px;
+  background: var(--c); margin-right: 8px; vertical-align: middle; }
+.head span { color: var(--muted); font-variant-numeric: tabular-nums; }
+svg { display: block; width: 100%; height: 84px; cursor: pointer; touch-action: pan-y; overflow: visible; }
+.axis { display: flex; justify-content: space-between; color: var(--muted); font-size: .8125rem;
+  font-variant-numeric: tabular-nums; }
+.key i { display: inline-block; width: 14px; height: 12px; background: var(--band);
+  border: 1px solid var(--rule); vertical-align: -1px; margin-right: 6px; }
+details { margin-top: 24px; } summary { cursor: pointer; min-height: 32px; }
+.scroll { overflow-x: auto; max-height: 420px; }
+table { border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 4px 12px; border-bottom: 1px solid var(--rule); }
+a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+<h1>Does a brain model see faces and hear speech in old ads?</h1>
+<p>TRIBE v2 predicts fMRI responses to video. Play a public-domain film and follow the predicted
+response of four regions of the cortex. Select a line to move the film to that second.</p>
+<p class="note">Model predictions, not brain measurements.</p>
+<div class="controls">
+  <label>Film<select id="film"></select></label>
+  <label>Grey bands show<select id="band">
+    <option value="speech">Seconds with speech</option>
+    <option value="face">Seconds with a face</option></select></label>
+</div>
+<div class="grid">
+  <div>
+    <video id="video" controls playsinline preload="metadata"></video>
+    <p class="now" id="now"></p>
+    <p class="muted" id="about"></p>
+  </div>
+  <div>
+    <div id="charts"></div>
+    <div class="axis"><span>0 s</span><span class="key"><i></i><span id="key"></span></span><span id="end"></span></div>
+  </div>
+</div>
+<p class="muted" style="margin-top:20px">AUC is the probability that a second with the label has a
+higher predicted response than a second without it. A value of 0.5 is chance. One film is a small
+sample: in all 29 films of the main test, the AUC is <span id="overall"></span>.
+Each line has its own vertical scale. The labels come from detectors and have errors.</p>
+<details><summary>Values of this film as a table</summary><div class="scroll"><table id="table"></table></div></details>
+<p class="muted" style="margin-top:24px">Code, method and limits:
+<a href="https://github.com/ARC345/tribe-ads">github.com/ARC345/tribe-ads</a>. Films: Prelinger
+Archives on archive.org (public domain). TRIBE v2 is CC BY-NC 4.0: non-commercial research only.
+Built by Arnav Rastogi, co-founder of Osmeris, with an AI research agent (Claude).</p>
+</main>
+<script src="data.js"></script>
+<script>
+const REGIONS = { face: "Face region (FFC)", speech: "Speech region (A5, STS)",
+  visual_control: "Primary visual area V1 (control)", auditory_control: "Primary auditory area A1 (control)" };
+const OVERALL = { speech: "0.805 for the speech region and speech", face: "0.591 for the face region and faces" };
+const LABELS = { speech: "Seconds with speech", face: "Seconds with a face" };
+const $ = id => document.getElementById(id), video = $("video"), films = window.DEMO.films;
+const clock = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+let film, hover = null;
+
+const group = (name, held) => {
+  const g = document.createElement("optgroup"); g.label = name;
+  films.forEach((f, i) => { if (f.held_out === held) g.append(new Option(`${f.title} (${f.year})`, i)); });
+  $("film").append(g);
+};
+group("Main test (29 films)", false); group("Held-out check (5 films)", true);
+
+function draw() {
+  const label = $("band").value, n = film.labels.face.length;
+  $("charts").replaceChildren(...Object.entries(REGIONS).map(([region, name]) => {
+    const y = film.regions[region], low = Math.min(...y), high = Math.max(...y);
+    const fig = document.createElement("figure");
+    fig.style.setProperty("--c", `var(--${region})`);
+    const auc = film.auc[region][label];
+    const bands = [...film.labels[label].matchAll(/1+/g)]
+      .map(m => `<rect x="${m.index}" y="0" width="${m[0].length}" height="100" fill="var(--band)"/>`).join("");
+    const points = y.map((v, i) => `${i + .5},${(94 - 88 * (v - low) / (high - low || 1)).toFixed(2)}`).join(" ");
+    fig.innerHTML = `<div class="head"><b>${name}</b><span>${auc === null ? "AUC: none, one class only" : "AUC " + auc.toFixed(2)}</span></div>
+      <svg viewBox="0 0 ${n} 100" preserveAspectRatio="none" role="img" aria-label="Predicted response of the ${name} for each second">
+      ${bands}<polyline points="${points}" fill="none" stroke="var(--c)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      <line class="head-line" y1="0" y2="100" stroke="var(--ink)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
+    const svg = fig.querySelector("svg");
+    const at = e => { const b = svg.getBoundingClientRect();
+      return Math.max(0, Math.min(n - 1, Math.floor((e.clientX - b.left) / b.width * n))); };
+    svg.onpointermove = e => { hover = at(e); tick(); };
+    svg.onpointerleave = () => { hover = null; tick(); };
+    svg.onclick = e => { video.currentTime = at(e); };
+    return fig;
+  }));
+  $("key").textContent = LABELS[label]; $("end").textContent = clock(n);
+  $("overall").textContent = OVERALL[label];
+  tick();
+}
+function tick() {
+  const n = film.labels.face.length, s = Math.min(n - 1, hover ?? Math.floor(video.currentTime || 0));
+  const x = hover === null ? Math.min(n, video.currentTime || 0) : hover + .5;
+  document.querySelectorAll(".head-line").forEach(l => { l.setAttribute("x1", x); l.setAttribute("x2", x); });
+  const values = Object.keys(REGIONS).map(r => film.regions[r][s].toFixed(3));
+  $("now").textContent = `${clock(s)}: ${film.labels.face[s] === "1" ? "face" : "no face"}, ` +
+    `${film.labels.speech[s] === "1" ? "speech" : "no speech"}. Predicted: face region ${values[0]}, speech region ${values[1]}, V1 ${values[2]}, A1 ${values[3]}.`;
+}
+function pick(i) {
+  film = films[i]; hover = null;
+  video.src = `https://archive.org/download/${film.id}/${film.id}.mp4`;
+  $("about").innerHTML = `<a href="https://archive.org/details/${film.id}">See this film on archive.org</a>.` +
+    (film.held_out ? " This film is in the held-out check, not in the main test." : "");
+  const names = ["Second", "Face", "Speech", "Face region", "Speech region", "V1", "A1"];
+  $("table").innerHTML = `<tr>${names.map(h => `<th scope="col">${h}</th>`).join("")}</tr>` +
+    [...film.labels.face].map((f, s) => `<tr><td>${s}</td><td>${f === "1" ? "yes" : "no"}</td>` +
+      `<td>${film.labels.speech[s] === "1" ? "yes" : "no"}</td>` +
+      Object.keys(REGIONS).map(r => `<td>${film.regions[r][s].toFixed(3)}</td>`).join("") + "</tr>").join("");
+  draw();
+}
+$("film").onchange = e => pick(+e.target.value);
+$("band").onchange = draw;
+video.addEventListener("seeked", tick);
+(function loop() { if (!video.paused && hover === null) tick(); requestAnimationFrame(loop); })();
+const first = films.findIndex(f => f.id === "Chevrole1938");
+$("film").value = first; pick(first);
+</script>
+</body>
+</html>
