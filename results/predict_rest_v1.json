@@ -1,0 +1,28 @@
+{
+  "source": "Output of the private Kaggle kernel arc345/tribe-ads-predict-rest, version 1",
+  "note": "The predictions are TRIBE v2 output, not brain measurements.",
+  "films": [
+    "SkyBillb1935",
+    "DowntheG1935",
+    "Chevrole1936_2",
+    "OtherFel1937",
+    "Chevrole1935_3"
+  ],
+  "films_without_predictions": [],
+  "labelled_seconds": 2420,
+  "compute_s_per_video_s": 9.17,
+  "gpu_hours": 6.17,
+  "peak_vram_gib": 10.12,
+  "gpus": [
+    "Tesla T4",
+    "Tesla T4"
+  ],
+  "torch": "2.6.0+cu124",
+  "precision": [
+    "float16",
+    "float16"
+  ],
+  "largest_float16_feature_error": 0.0022449240698001706,
+  "float32_windows": 0,
+  "failed": []
+}
