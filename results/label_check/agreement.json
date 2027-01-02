@@ -1,0 +1,104 @@
+{
+  "face": {
+    "reference": "visual check by an AI agent, 300 random seconds",
+    "seconds_by_visual_label": {
+      "human": 38,
+      "drawn": 28,
+      "unclear": 50,
+      "none": 184
+    },
+    "detected_by_score_threshold": {
+      "0.5": {
+        "human": 32,
+        "drawn": 8,
+        "unclear": 17,
+        "none": 16
+      },
+      "0.6": {
+        "human": 31,
+        "drawn": 7,
+        "unclear": 15,
+        "none": 8
+      },
+      "0.7": {
+        "human": 31,
+        "drawn": 6,
+        "unclear": 13,
+        "none": 0
+      },
+      "0.8": {
+        "human": 26,
+        "drawn": 3,
+        "unclear": 6,
+        "none": 0
+      },
+      "0.9": {
+        "human": 15,
+        "drawn": 0,
+        "unclear": 0,
+        "none": 0
+      }
+    },
+    "human_vs_rest_without_unclear": {
+      "n": 250,
+      "tp": 31,
+      "fp": 6,
+      "fn": 7,
+      "tn": 206,
+      "precision": 0.838,
+      "recall": 0.816,
+      "agreement": 0.948,
+      "kappa": 0.796
+    }
+  },
+  "speech": {
+    "reference": "archive.org Whisper small.en word times (a model, not ground truth)",
+    "vad_vs_whisper": {
+      "n": 7161,
+      "tp": 3367,
+      "fp": 481,
+      "fn": 1052,
+      "tn": 2261,
+      "precision": 0.875,
+      "recall": 0.762,
+      "agreement": 0.786,
+      "kappa": 0.564
+    },
+    "agreement_per_film": {
+      "Adventur1948": 0.513,
+      "Behindth1935": 0.867,
+      "Cheerios1960": 0.967,
+      "Chevrole1935_3": 0.824,
+      "Chevrole1936_2": 0.848,
+      "Chevrole1937_4": 0.839,
+      "Chevrole1938": 0.873,
+      "Corvairi1960": 0.495,
+      "DefenseC1941": 0.918,
+      "DowntheG1935": 0.843,
+      "ExtraEss1938": 0.869,
+      "FilmMyst1937": 0.883,
+      "InMyMerr1932": 0.379,
+      "LuckyStr1948": 0.82,
+      "LuckyStr1948_2": 0.879,
+      "Nonesuch1934": 0.869,
+      "OldsMinu1948": 0.89,
+      "Oldsmobi1941": 0.92,
+      "Oldsmobi1941_2": 0.98,
+      "Oldsmobi1941_3": 0.92,
+      "Oldsmobi1941_4": 0.959,
+      "Oldsmobi1941_5": 0.94,
+      "OtherFel1937": 0.858,
+      "PartyMag1938": 0.918,
+      "RoadstoR1950": 0.861,
+      "RoadstoR1950_2": 0.872,
+      "SheCaugh1940": 0.848,
+      "SkyBillb1935": 0.857,
+      "Televisi1970": 0.683,
+      "TimeSave1936": 0.917,
+      "ToMarket1942_2": 0.913,
+      "TripThe1939": 0.86,
+      "TrueExpe1938": 0.787,
+      "Wonderfu1960": 0.72
+    }
+  }
+}

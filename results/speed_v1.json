@@ -1,0 +1,64 @@
+{
+  "source": "Output of the private Kaggle kernel arc345/tribe-ads-speed, version 1 (2026-12-29)",
+  "status": "complete",
+  "clips": [
+    "Oldsmobi1941_5",
+    "Oldsmobi1941_3",
+    "FilmMyst1937"
+  ],
+  "stages": {
+    "install": 324.53,
+    "load_model": 11.79,
+    "download_1": 4.59,
+    "events_1": 2.27,
+    "predict_1": 1630.16,
+    "download_2": 7.68,
+    "events_2": 0.66,
+    "predict_2": 1618.65,
+    "download_3": 5.44,
+    "events_3": 0.7,
+    "predict_3": 1923.45
+  },
+  "errors": [],
+  "install_route": "main",
+  "torch": "2.6.0+cu124",
+  "gpu": "Tesla T4",
+  "runs": [
+    {
+      "clip": "Oldsmobi1941_5",
+      "order": 1,
+      "video_seconds": 49.82,
+      "preds_shape": [
+        50,
+        20484
+      ],
+      "compute_s": 1632.4,
+      "compute_s_per_video_s": 32.77,
+      "peak_vram_gib": 9.98
+    },
+    {
+      "clip": "Oldsmobi1941_3",
+      "order": 2,
+      "video_seconds": 50.58,
+      "preds_shape": [
+        51,
+        20484
+      ],
+      "compute_s": 1619.3,
+      "compute_s_per_video_s": 32.01,
+      "peak_vram_gib": 9.98
+    },
+    {
+      "clip": "FilmMyst1937",
+      "order": 3,
+      "video_seconds": 60.13,
+      "preds_shape": [
+        61,
+        20484
+      ],
+      "compute_s": 1924.2,
+      "compute_s_per_video_s": 32.0,
+      "peak_vram_gib": 9.98
+    }
+  ]
+}

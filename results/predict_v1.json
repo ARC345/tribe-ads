@@ -1,0 +1,8 @@
+{
+  "source": "Log of the private Kaggle kernel arc345/tribe-ads-predict, version 1 (pushed 2026-12-29)",
+  "status": "error",
+  "run_seconds": 267,
+  "films": [],
+  "error": "AttributeError: 'numpy.ufunc' object has no attribute '__qualname__' (import of pandas in both workers)",
+  "cause": "The script imported numpy, pip replaced numpy, and then the script forked its workers."
+}

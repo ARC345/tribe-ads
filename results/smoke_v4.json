@@ -1,0 +1,25 @@
+{
+  "source": "Log of the private Kaggle kernel arc345/tribe-ads-smoke, version 4 (the latest version before 2026-12-29)",
+  "status": "error",
+  "failed_stage": "predict",
+  "cause": "403 for the gated model meta-llama/Llama-3.2-3B",
+  "install_route": "main",
+  "torch": "2.6.0+cu124",
+  "gpu": "Tesla T4",
+  "video_seconds": 49.82,
+  "event_types": {
+    "Word": 102,
+    "Sentence": 13,
+    "Audio": 1,
+    "Video": 1,
+    "Text": 1
+  },
+  "stages_s": {
+    "install": 259.98,
+    "hf_login": 0.96,
+    "download": 3.91,
+    "load_model": 8.62,
+    "events": 137.96,
+    "predict": 1.17
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "note": "The responses are TRIBE v2 predictions, not brain measurements. Held-out films: this test ran after the primary result was known.",
+  "target_auc": 0.7,
+  "alpha": 0.025,
+  "shifts": 1000,
+  "bootstraps": 2000,
+  "min_shift_s": 10,
+  "seed": 52,
+  "tests": [
+    {
+      "region": "face",
+      "label": "face",
+      "primary": true,
+      "auc": 0.5463,
+      "interval_95": [
+        0.4602,
+        0.6318
+      ],
+      "null_mean": 0.4989,
+      "null_95": [
+        0.4174,
+        0.5769
+      ],
+      "p": 0.12587,
+      "meets_target": false,
+      "pooled_auc": 0.5403,
+      "films": 5,
+      "seconds": 2420,
+      "positive_seconds": 408,
+      "per_film": {
+        "SkyBillb1935": 0.6777,
+        "DowntheG1935": 0.5623,
+        "Chevrole1936_2": 0.5496,
+        "OtherFel1937": 0.5846,
+        "Chevrole1935_3": 0.4189
+      }
+    },
+    {
+      "region": "speech",
+      "label": "face",
+      "primary": false,
+      "auc": 0.6342,
+      "interval_95": [
+        0.5828,
+        0.7018
+      ],
+      "null_mean": 0.4993,
+      "null_95": [
+        0.4306,
+        0.5702
+      ],
+      "p": 0.001,
+      "meets_target": false,
+      "pooled_auc": 0.6244,
+      "films": 5,
+      "seconds": 2420,
+      "positive_seconds": 408,
+      "per_film": {
+        "SkyBillb1935": 0.7733,
+        "DowntheG1935": 0.3711,
+        "Chevrole1936_2": 0.6084,
+        "OtherFel1937": 0.6416,
+        "Chevrole1935_3": 0.5914
+      }
+    },
+    {
+      "region": "visual_control",
+      "label": "face",
+      "primary": false,
+      "auc": 0.4078,
+      "interval_95": [
+        0.2937,
+        0.6165
+      ],
+      "null_mean": 0.5035,
+      "null_95": [
+        0.4268,
+        0.5817
+      ],
+      "p": 0.99301,
+      "meets_target": false,
+      "pooled_auc": 0.4188,
+      "films": 5,
+      "seconds": 2420,
+      "positive_seconds": 408,
+      "per_film": {
+        "SkyBillb1935": 0.6861,
+        "DowntheG1935": 0.752,
+        "Chevrole1936_2": 0.4843,
+        "OtherFel1937": 0.3655,
+        "Chevrole1935_3": 0.2352
+      }
+    },
+    {
+      "region": "auditory_control",
+      "label": "face",
+      "primary": false,
+      "auc": 0.4914,
+      "interval_95": [
+        0.4398,
+        0.6198
+      ],
+      "null_mean": 0.5029,
+      "null_95": [
+        0.4417,
+        0.5669
+      ],
+      "p": 0.63437,
+      "meets_target": false,
+      "pooled_auc": 0.4956,
+      "films": 5,
+      "seconds": 2420,
+      "positive_seconds": 408,
+      "per_film": {
+        "SkyBillb1935": 0.7151,
+        "DowntheG1935": 0.5635,
+        "Chevrole1936_2": 0.4195,
+        "OtherFel1937": 0.4468,
+        "Chevrole1935_3": 0.4827
+      }
+    },
+    {
+      "region": "face",
+      "label": "speech",
+      "primary": false,
+      "auc": 0.4585,
+      "interval_95": [
+        0.3987,
+        0.5182
+      ],
+      "null_mean": 0.4995,
+      "null_95": [
+        0.4392,
+        0.5636
+      ],
+      "p": 0.91508,
+      "meets_target": false,
+      "pooled_auc": 0.4307,
+      "films": 5,
+      "seconds": 2047,
+      "positive_seconds": 1095,
+      "per_film": {
+        "SkyBillb1935": 0.5549,
+        "DowntheG1935": 0.5069,
+        "Chevrole1936_2": 0.3561,
+        "OtherFel1937": 0.405,
+        "Chevrole1935_3": 0.4703
+      }
+    },
+    {
+      "region": "speech",
+      "label": "speech",
+      "primary": true,
+      "auc": 0.8714,
+      "interval_95": [
+        0.844,
+        0.8977
+      ],
+      "null_mean": 0.4922,
+      "null_95": [
+        0.4352,
+        0.5464
+      ],
+      "p": 0.001,
+      "meets_target": true,
+      "pooled_auc": 0.856,
+      "films": 5,
+      "seconds": 2047,
+      "positive_seconds": 1095,
+      "per_film": {
+        "SkyBillb1935": 0.9091,
+        "DowntheG1935": 0.9024,
+        "Chevrole1936_2": 0.8464,
+        "OtherFel1937": 0.8684,
+        "Chevrole1935_3": 0.828
+      }
+    },
+    {
+      "region": "visual_control",
+      "label": "speech",
+      "primary": false,
+      "auc": 0.4535,
+      "interval_95": [
+        0.3862,
+        0.5141
+      ],
+      "null_mean": 0.4992,
+      "null_95": [
+        0.4499,
+        0.5527
+      ],
+      "p": 0.95904,
+      "meets_target": false,
+      "pooled_auc": 0.4621,
+      "films": 5,
+      "seconds": 2047,
+      "positive_seconds": 1095,
+      "per_film": {
+        "SkyBillb1935": 0.5254,
+        "DowntheG1935": 0.5274,
+        "Chevrole1936_2": 0.3258,
+        "OtherFel1937": 0.4209,
+        "Chevrole1935_3": 0.4628
+      }
+    },
+    {
+      "region": "auditory_control",
+      "label": "speech",
+      "primary": false,
+      "auc": 0.7692,
+      "interval_95": [
+        0.714,
+        0.821
+      ],
+      "null_mean": 0.495,
+      "null_95": [
+        0.443,
+        0.5453
+      ],
+      "p": 0.001,
+      "meets_target": true,
+      "pooled_auc": 0.7654,
+      "films": 5,
+      "seconds": 2047,
+      "positive_seconds": 1095,
+      "per_film": {
+        "SkyBillb1935": 0.8367,
+        "DowntheG1935": 0.7732,
+        "Chevrole1936_2": 0.6928,
+        "OtherFel1937": 0.8318,
+        "Chevrole1935_3": 0.7026
+      }
+    }
+  ]
+}

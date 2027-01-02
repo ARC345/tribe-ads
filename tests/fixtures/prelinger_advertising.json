@@ -1,0 +1,126 @@
+{
+ "responseHeader": {
+  "status": 0,
+  "QTime": 149,
+  "params": {
+   "query": "collection:prelinger AND subject:advertising",
+   "qin": "collection:prelinger AND subject:advertising",
+   "fields": "identifier,title,year,runtime,licenseurl",
+   "wt": "json",
+   "rows": 500,
+   "start": 0
+  }
+ },
+ "response": {
+  "numFound": 16,
+  "start": 0,
+  "docs": [
+   {
+    "identifier": "Chevrole1954",
+    "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+    "runtime": "15:15",
+    "title": "[Chevrolet Sales Convention Musical]",
+    "year": 1954
+   },
+   {
+    "identifier": "1119OldsMinuteMovies",
+    "title": "Olds Minute Movies [Futuramic 1948]",
+    "year": 1948
+   },
+   {
+    "identifier": "roads_to_romance_1",
+    "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+    "title": "Roads to Romance (Part I)"
+   },
+   {
+    "identifier": "Oldsmobi1941_5",
+    "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+    "runtime": ":47",
+    "title": "Oldsmobile Presents the \"Sixty\" B-44 (1942 Oldsmobile Playlets)",
+    "year": 1941
+   },
+   {
+    "identifier": "Chevrole1937_2",
+    "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+    "runtime": "1 reel",
+    "title": "Chevrolet Leader News (Vol. 3, No. 2)",
+    "year": 1937
+   },
+   {
+    "identifier": "0707PassengerCarScreenAds",
+    "title": "Passenger Car Screen Ads",
+    "year": 1952
+   },
+   {
+    "identifier": "Breakfas1939",
+    "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+    "runtime": "2",
+    "title": "Breakfast Pals",
+    "year": 1939
+   },
+   {
+    "identifier": "Oldsmobi1941_3",
+    "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+    "runtime": ":47",
+    "title": "Oldsmobile Presents the \"Custom 8 Cruiser\" B-44 (1942 Oldsmobile Playlets)",
+    "year": 1941
+   },
+   {
+    "identifier": "TimeSave1936",
+    "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+    "runtime": ":57",
+    "title": "Time Savers for House Makers",
+    "year": 1936
+   },
+   {
+    "identifier": "LuckyStr1948_2",
+    "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+    "runtime": ":57",
+    "title": "Lucky Strike Cigarette Commercial: Square Dance",
+    "year": 1948
+   },
+   {
+    "identifier": "FilmMyst1937",
+    "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+    "runtime": "1:00",
+    "title": "Film Mystery, A (Dreft Screen Ad)",
+    "year": 1937
+   },
+   {
+    "identifier": "Chevrole1939",
+    "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+    "runtime": "8:19",
+    "title": "Chevrolet Leader News (Vol. 4, No. 2)",
+    "year": 1939
+   },
+   {
+    "identifier": "Polaroid1964",
+    "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+    "runtime": "25:02",
+    "title": "Polaroid Dealer Announcement (1964)",
+    "year": 1964
+   },
+   {
+    "identifier": "WhyPlayL1949",
+    "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+    "runtime": "9:39",
+    "title": "Why Play Leap Frog?",
+    "year": 1949
+   },
+   {
+    "identifier": "Triumpho1933",
+    "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+    "runtime": "10:21",
+    "title": "Triumph of America (Part I)",
+    "year": 1933
+   },
+   {
+    "identifier": "Chevrole1939_3",
+    "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+    "runtime": "8:32",
+    "title": "Chevrolet Leader News (Vol. 5, No. 2)",
+    "year": 1939
+   }
+  ]
+ }
+}

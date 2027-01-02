@@ -1,0 +1,231 @@
+{
+  "films": 34,
+  "seconds": 7161,
+  "face_seconds": 1326,
+  "speech_seconds": 3848,
+  "speech_words_seconds": 4419,
+  "speech_sure_seconds": 5628,
+  "speech_sure_and_speech_seconds": 3367,
+  "thresholds": {
+    "face_score_min": 0.7,
+    "face_height_min": 0.05,
+    "speech_prob_min": 0.5,
+    "speech_share_min": 0.5
+  },
+  "models": {
+    "yunet": {
+      "url": "https://media.githubusercontent.com/media/opencv/opencv_zoo/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_detection_yunet/face_detection_yunet_2023mar.onnx",
+      "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
+    },
+    "silero": {
+      "url": "https://raw.githubusercontent.com/snakers4/silero-vad/v6.0/src/silero_vad/data/silero_vad.onnx",
+      "sha256": "597d30b3ec076608d059477bb14cfeffdf951bf5cae370d38f65d33bbfe82004"
+    }
+  },
+  "per_film": {
+    "Oldsmobi1941_3": {
+      "seconds": 50,
+      "face": 3,
+      "speech": 37,
+      "speech_sure": 46
+    },
+    "Oldsmobi1941_4": {
+      "seconds": 49,
+      "face": 7,
+      "speech": 35,
+      "speech_sure": 47
+    },
+    "Oldsmobi1941_5": {
+      "seconds": 50,
+      "face": 2,
+      "speech": 37,
+      "speech_sure": 47
+    },
+    "TripThe1939": {
+      "seconds": 50,
+      "face": 21,
+      "speech": 32,
+      "speech_sure": 43
+    },
+    "DefenseC1941": {
+      "seconds": 49,
+      "face": 0,
+      "speech": 36,
+      "speech_sure": 45
+    },
+    "Oldsmobi1941_2": {
+      "seconds": 49,
+      "face": 4,
+      "speech": 35,
+      "speech_sure": 48
+    },
+    "Oldsmobi1941": {
+      "seconds": 50,
+      "face": 4,
+      "speech": 36,
+      "speech_sure": 46
+    },
+    "LuckyStr1948_2": {
+      "seconds": 58,
+      "face": 0,
+      "speech": 35,
+      "speech_sure": 51
+    },
+    "TimeSave1936": {
+      "seconds": 60,
+      "face": 9,
+      "speech": 50,
+      "speech_sure": 55
+    },
+    "Cheerios1960": {
+      "seconds": 61,
+      "face": 13,
+      "speech": 58,
+      "speech_sure": 59
+    },
+    "ExtraEss1938": {
+      "seconds": 61,
+      "face": 32,
+      "speech": 49,
+      "speech_sure": 53
+    },
+    "FilmMyst1937": {
+      "seconds": 60,
+      "face": 0,
+      "speech": 49,
+      "speech_sure": 53
+    },
+    "LuckyStr1948": {
+      "seconds": 61,
+      "face": 0,
+      "speech": 22,
+      "speech_sure": 50
+    },
+    "PartyMag1938": {
+      "seconds": 61,
+      "face": 44,
+      "speech": 55,
+      "speech_sure": 56
+    },
+    "Nonesuch1934": {
+      "seconds": 61,
+      "face": 37,
+      "speech": 45,
+      "speech_sure": 53
+    },
+    "SheCaugh1940": {
+      "seconds": 79,
+      "face": 59,
+      "speech": 58,
+      "speech_sure": 67
+    },
+    "TrueExpe1938": {
+      "seconds": 80,
+      "face": 35,
+      "speech": 36,
+      "speech_sure": 63
+    },
+    "RoadstoR1950": {
+      "seconds": 180,
+      "face": 29,
+      "speech": 92,
+      "speech_sure": 155
+    },
+    "RoadstoR1950_2": {
+      "seconds": 180,
+      "face": 33,
+      "speech": 79,
+      "speech_sure": 157
+    },
+    "Wonderfu1960": {
+      "seconds": 182,
+      "face": 70,
+      "speech": 107,
+      "speech_sure": 131
+    },
+    "OldsMinu1948": {
+      "seconds": 209,
+      "face": 35,
+      "speech": 159,
+      "speech_sure": 186
+    },
+    "Televisi1970": {
+      "seconds": 243,
+      "face": 30,
+      "speech": 132,
+      "speech_sure": 166
+    },
+    "ToMarket1942_2": {
+      "seconds": 277,
+      "face": 91,
+      "speech": 216,
+      "speech_sure": 253
+    },
+    "Chevrole1937_4": {
+      "seconds": 379,
+      "face": 92,
+      "speech": 249,
+      "speech_sure": 318
+    },
+    "Corvairi1960": {
+      "seconds": 388,
+      "face": 41,
+      "speech": 30,
+      "speech_sure": 192
+    },
+    "InMyMerr1932": {
+      "seconds": 388,
+      "face": 44,
+      "speech": 51,
+      "speech_sure": 147
+    },
+    "Behindth1935": {
+      "seconds": 429,
+      "face": 3,
+      "speech": 319,
+      "speech_sure": 372
+    },
+    "Adventur1948": {
+      "seconds": 448,
+      "face": 66,
+      "speech": 218,
+      "speech_sure": 230
+    },
+    "Chevrole1938": {
+      "seconds": 449,
+      "face": 114,
+      "speech": 323,
+      "speech_sure": 392
+    },
+    "SkyBillb1935": {
+      "seconds": 455,
+      "face": 48,
+      "speech": 151,
+      "speech_sure": 390
+    },
+    "DowntheG1935": {
+      "seconds": 477,
+      "face": 7,
+      "speech": 227,
+      "speech_sure": 402
+    },
+    "Chevrole1936_2": {
+      "seconds": 495,
+      "face": 69,
+      "speech": 311,
+      "speech_sure": 420
+    },
+    "OtherFel1937": {
+      "seconds": 494,
+      "face": 182,
+      "speech": 190,
+      "speech_sure": 424
+    },
+    "Chevrole1935_3": {
+      "seconds": 499,
+      "face": 102,
+      "speech": 289,
+      "speech_sure": 411
+    }
+  }
+}

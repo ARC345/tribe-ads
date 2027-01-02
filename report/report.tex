@@ -1,19 +1,144 @@
 \documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage[margin=1in]{geometry}
-\usepackage{graphicx,booktabs,hyperref}
+\usepackage{graphicx,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\input{tables}
 \title{TRIBE v2 on public-domain ads: face and speech}
 \author{Arnav Rastogi}
-\date{52-brains, week 01}
+\date{52-brains, week 01. 2 January 2027}
 \begin{document}
 \maketitle
 \begin{abstract}
+TRIBE v2 predicts fMRI responses of the human cortex to video, audio and text. We test if its
+predictions follow the content of real advertising films. In 29 public-domain films (4,741 s), we
+compare the predicted response of a face region and a speech region with labels for each second.
+The predicted response of the speech region separates seconds with and without speech (AUC 0.805,
+95\% interval 0.762 to 0.847), which meets the target of 0.7 that we set before the analysis. The
+predicted response of the face region separates seconds with and without faces only weakly (AUC
+0.591, 0.520 to 0.654), and the speech region does this at least as well (0.617). A later check on
+5 more films agrees (speech 0.871, faces 0.546). All responses are model predictions, not brain
+measurements.
 \end{abstract}
+
 \section{Question}
+TRIBE v2~\cite{tribev2} is a model that predicts the fMRI response at each of 20,484 points of the
+cortex for each second of a film. Parts of the human fusiform gyrus respond more to faces than to
+objects~\cite{kanwisher}, and parts of the superior temporal sulcus (STS) respond more to voices
+than to other sounds~\cite{belin}. If the model has learned these properties, its predictions for
+these regions must follow faces and speech in films. We test this on old advertising films.
+
+The hypothesis has two parts: the predicted response of the face region separates seconds with and
+without faces, and that of the speech region separates seconds with and without speech. For each
+part, the target is an AUC above 0.7 with $p < 0.025$. This is a validity check of a model. It
+makes no claim about persuasion, attention, liking or purchase.
+
 \section{Method}
+\textbf{Films.} The stimuli are the 34 shortest films with the subject ``advertising'' in the
+Prelinger collection of archive.org. All are in the public domain, from 1932 to 1970.
+
+\textbf{Predictions.} TRIBE v2 ran with video and audio only, because its text encoder is gated. We
+ran its video encoder, V-JEPA~2~\cite{vjepa2}, in mixed precision, which needs 9 s of compute for
+each second of film on a Tesla T4 (32 s in float32). For one film, the relative error against
+float32 is 0.08\%. The first run reached 29 films before its time limit. These are the films of the
+primary test. TRIBE v2 already compensates for the haemodynamic lag, so we add no time shift.
+
+\textbf{Labels.} A second has a face if the YuNet detector~\cite{yunet} finds one in it. An AI agent
+checked 300 random seconds by eye: precision 0.84, recall 0.82. A second has speech if the Silero
+voice activity detector~\cite{silero} finds speech. The speech tests use only the seconds in which
+this detector agrees with the word times of a Whisper transcript (79\% of the seconds).
+
+\textbf{Regions.} The regions come from the HCP-MMP1.0 atlas~\cite{glasser}. Face: the fusiform face
+complex (FFC). Speech: A5 and four STS parcels. Controls: V1 and A1. We average the predictions in
+each region.
+
+\textbf{Statistics.} We calculate the AUC inside each film and take a weighted mean over the films. A
+film with $P$ positive and $N$ negative seconds has the weight $PN/(P+N)$. The null distribution
+comes from 1,000 circular shifts of the response of each film by 10 s or more. The 95\% intervals
+come from a bootstrap over films. We fixed the regions, the two primary tests and the target before
+we calculated a region mean of the full run.
+
 \section{Results}
+\begin{table}[t]
+\centering\small
+\caption{AUC of the predicted response of each region. $^{*}$ marks a primary test. The other rows
+are controls, with no correction for multiple tests. With 1,000 shifts, the smallest possible $p$
+is 0.001.}
+\label{tab:auc}
+\begin{tabular}{llrccr}
+\toprule
+Label & Region & AUC & 95\% interval & Null 95\% range & $p$ \\
+\midrule
+\multicolumn{6}{l}{\textit{Primary films (29 films, 4,741 s)}} \\
+\primaryrows
+\midrule
+\multicolumn{6}{l}{\textit{Held-out films (5 films, 2,420 s), tested after the primary result was known}} \\
+\heldoutrows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{../results/figures/auc.png}
+\caption{AUC of each region in the 29 primary films, with the range of the shift null.}
+\label{fig:auc}
+\end{figure}
+
+\textbf{Speech.} The speech region meets the target (Table~\ref{tab:auc}, Figure~\ref{fig:auc}). The
+primary auditory area A1 also carries speech information, but less: the difference is 0.124 (95\%
+interval 0.064 to 0.178).
+
+\textbf{Faces.} The face region is above the shift null, but below the target. The result is also not
+specific: the speech region separates the face seconds at least as well.
+
+\textbf{Held-out films.} The 5 longest films had no predictions when we calculated the primary
+result. We ran them later with the same test. The AUC for speech is 0.871. The AUC of the face
+region is 0.546, which is inside the range of the null ($p = 0.126$). Five films give only a rough
+interval.
+
+\textbf{Exploratory tests.} These tests came after the primary result, on the 29 films, and have no
+correction for their number. Overlap with speech does not explain the face result of the speech
+region: its AUC for faces is 0.620 in speech seconds and 0.647 in silent seconds. The face region
+has an AUC of 0.640 for large faces and 0.555 for small faces, but the interval of the difference
+includes zero. No group of films meets the target for faces. The speech AUC is highest with no time
+shift (Figure~\ref{fig:lags}), which supports the lag compensation of the model.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{../results/figures/lags.png}
+\caption{AUC when the response is shifted against the labels (29 films, exploratory). Each shift uses
+the same label seconds.}
+\label{fig:lags}
+\end{figure}
+
 \section{Limits}
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item The shift test is a little too permissive. With smooth noise in place of the predictions, $p$
+is below 0.025 in 2.0\% to 5.8\% of the simulations, and the largest AUC of the noise is 0.588. The
+primary face result (0.591) is only a little above this value.
+\item The face labels have errors, and label errors usually move an AUC toward 0.5. So a part of the
+weak face result can come from the labels. No person has checked the face or speech labels.
+\item The regions are group-average atlas areas, not localisers. A smaller face-selective part of
+FFC can respond differently from the mean.
+\item The predictions have steps at each multiple of 100 s, about 3 times the usual step. The
+probable cause is the window of the model. We did not correct this.
+\item The model ran without its text input, which can change the result for speech.
+\item The films are old American ads. The result can be different for modern video.
+\end{itemize}
+
+\section*{Code, data and licences}
+Code, labels and region time courses: \url{https://github.com/ARC345/tribe-ads} (Apache-2.0). This
+report and its figures are CC BY 4.0. TRIBE v2 is CC BY-NC 4.0, so use this work for non-commercial
+research only. Demo: \url{https://huggingface.co/spaces/ARC345/tribe-ads}.
+
 \section*{How this was made}
-An AI research agent (Claude) wrote most of the code under the author's direction.
-\bibliographystyle{plain}
+The author chose the question and directed the work. An AI research agent
+(Claude) wrote most of the code under the author's direction, and wrote this report. The author is a
+co-founder of Osmeris.
+
+\bibliographystyle{unsrt}
 \bibliography{refs}
 \end{document}

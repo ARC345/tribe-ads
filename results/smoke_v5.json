@@ -1,0 +1,16 @@
+{
+  "source": "Log of the private Kaggle kernel arc345/tribe-ads-smoke, version 5 (2026-12-29)",
+  "status": "error",
+  "failed_stage": "av_predict",
+  "cause": "torchaudio of the Kaggle image does not load with torch 2.6.0",
+  "install_route": "main",
+  "torch": "2.6.0+cu124",
+  "gpu": "Tesla T4",
+  "stages_s": {
+    "install": 265.24,
+    "download": 2.1,
+    "load_model": 5.73,
+    "av_events": 3.04,
+    "av_predict": 0.19
+  }
+}
